@@ -1,6 +1,6 @@
 # ai-agent — a development workflow for Claude Code
 
-**v2.32.2** · by 0ics srl · [how it works](FLOW.md)
+**v2.32.3** · by 0ics srl · [how it works](FLOW.md)
 
 `dev` is a Claude Code plugin that makes the agent work the way a careful developer does: it listens
 before it reads, looks for what already exists before it writes, has you approve the structure and
@@ -17,6 +17,43 @@ you: what you need  →  the agent: what exists, the structure  →  you approve
 It comes with the rules it follows — how code is organized, in 14 languages and their frameworks —
 with a lint gate per language that keeps only the rules that find a defect, with a method for
 projects too large for one context window, and with an audit of an existing codebase.
+
+## What it adds to Claude Code — read this before reviewing the set
+
+Claude Code already plans, edits, runs tests and remembers within a conversation. The set does not
+replace any of that. It adds what a conversation alone does not have: state that lives outside the
+model, and checks the model does not grade itself on.
+
+| What | Claude Code alone | With the set |
+|---|---|---|
+| The plan | Plan mode: the agent explores, proposes a plan, you approve it, and the agent then carries it out in the same conversation. The plan is text in the context | A TDDAB or Step plan is a file with a fixed grammar. A program — the planexecutor, in the CVM, an MCP server — loads it and hands the agent one task at a time |
+| Who knows where the work is | The agent, from what is still in its context | The planexecutor: the block, the phase, the blocks completed. An interrupted plan resumes after its last completed block |
+| Who says a block is done | The agent | The block's own criteria, each a command with an exit code, checked in a VERIFY phase before the commit. A red criterion sends the block to FIX, not forward |
+| Tests first | When the agent remembers | A phase: RED writes the failing tests, GREEN comes only after it, and a later phase checks that every test the plan lists exists |
+| The plan, before it runs | You read it | `/dev:j-review-plan` checks it against the real code: the symbols and paths it uses exist, no block rewrites something the project already has, the commands it names run |
+| What already exists | Found when the agent happens to look | INVENTORY, a phase before any design: each capability the work needs is searched by what it does, and the plan may not write a second copy |
+| Between sessions | Starts fresh | The Memory Bank: the project, its patterns, the work in progress, read at the start of every session |
+| A bug | Fixed by the first plausible cause | Protocol D: the error quoted, the place isolated, one hypothesis, one change, verified |
+
+**Why a plan here is not plan mode.** They look like two ways of doing the same thing, and a review
+of the pages alone will say so: both «write a plan». The difference is not in the pages. In plan mode
+the plan and its execution are held by the same context, which on a long piece of work moves on, gets
+summarized, and treats the plan as one text among the others — nothing checks that it was followed.
+Here the plan is the input of a program that runs outside the agent: it cannot be skimmed, reordered
+or declared finished, because the next task does not arrive until the current one is answered, and a
+block is not committed until its criteria pass. Plan mode fits a piece of work that stays in one
+session and one head; a feature of several blocks, over several days, that must stay green at every
+step needs its state kept somewhere else.
+
+What a review of the pages cannot see, and where to check it:
+- the CVM is not among the pages: it is an MCP server (`cvm-server`), installed by `/dev:j-mcp-setup`.
+  What it runs for a plan — the phases, in order — is in the mindset `tddab-planner` («The
+  planexecutor runs the phases»), and what the agent may and may not do while it runs is the page of
+  `/dev:j-cvm-exec-plan`;
+- the grammar of a plan is read by a parser (`/dev:j-cvm-check-plan`), which is why the planners are
+  strict about tags and line prefixes: they are not style;
+- the set is tested as a set, where it is written: its pages name only what exists, a section one
+  page cites exists in the other, the lint packs flag what they say they flag.
 
 ## Install
 

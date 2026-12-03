@@ -1,0 +1,5 @@
+{
+  "check": { "csvUrl": "https://example.org/data.csv", "dryRun": true },
+  "run": { "csvUrl": "https://example.org/data.csv", "dryRun": true },
+  "expect": { "minItems": 1 }
+}

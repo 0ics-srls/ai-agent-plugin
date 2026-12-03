@@ -1,0 +1,7 @@
+/* Scoped to the package's tags only; the Console's tokens (--p-*) keep light and dark mode right. */
+dp-__PKG__-records .dp-__PKG__-records__table { width: 100%; border-collapse: collapse; }
+dp-__PKG__-records .dp-__PKG__-records__table th,
+dp-__PKG__-records .dp-__PKG__-records__table td { padding: 0.5rem; border-bottom: 1px solid var(--p-content-border-color, #ddd); text-align: left; vertical-align: top; }
+dp-__PKG__-records .dp-__PKG__-records__data { font-family: monospace; max-width: 40rem; overflow-wrap: anywhere; }
+dp-__PKG__-records .dp-__PKG__-records__input { margin-right: 0.5rem; }
+dp-__PKG__-records .dp-__PKG__-records__pager { display: flex; gap: 0.5rem; margin-top: 1rem; }

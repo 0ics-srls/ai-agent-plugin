@@ -1,0 +1,62 @@
+apiVersion: v3.2.0
+kind: DataContract
+id: urn:dataplatform:ds___PKG_SNAKE__
+name: __PKG__ records
+version: 0.1.0
+status: active
+description:
+  purpose: Rows of a public CSV file, one record per row, keyed by its key column.
+  usage: Read through the Tools of the __PKG__ package.
+  limitations: As complete and as fresh as the source file.
+customProperties:
+  - property: license
+    value: cc-by-4.0
+schema:
+  - name: records
+    physicalName: records
+    description: One row of the source file.
+    properties:
+      - name: id
+        logicalType: string
+        physicalType: text
+        primaryKey: true
+        description: Value of the key column.
+      - name: data
+        logicalType: object
+        physicalType: jsonb
+        description: The row, column name to value.
+      - name: row_hash
+        logicalType: string
+        physicalType: text
+        description: sha256 of the row; changes when the row changes.
+      - name: source_id
+        logicalType: string
+        physicalType: text
+      - name: first_seen_at
+        logicalType: timestamp
+        physicalType: timestamptz
+      - name: updated_at
+        logicalType: timestamp
+        physicalType: timestamptz
+      - name: note
+        logicalType: string
+        physicalType: text
+        description: Operator note.
+  - name: record_changes
+    physicalName: record_changes
+    description: One row per insert or change of a record (the changefeed).
+    properties:
+      - name: pos
+        logicalType: integer
+        physicalType: bigint
+        primaryKey: true
+      - name: record_id
+        logicalType: string
+        physicalType: text
+      - name: op
+        logicalType: string
+        physicalType: text
+        description: insert or update.
+      - name: changed_at
+        logicalType: timestamp
+        physicalType: timestamptz

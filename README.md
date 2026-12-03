@@ -167,20 +167,22 @@ what else still names the submodule (a pipeline, a script) and commits.
 
 ## The other plugins of this catalogue
 
-The catalogue has three more plugins: two for work that is not software development, and one that
-audits an app for the stores. They stand on their own: none needs `dev`, and `dev` needs none.
+The catalogue has four more plugins: two for work that is not software development, one that
+audits an app for the stores, and one that writes data packages for the Data Platform. They stand on their own: none needs `dev`, and `dev` needs none.
 
 | Plugin | What it does | Start |
 |---|---|---|
 | `biz` | A funnel for startup ideas: an idea is captured, scored, checked against the software that already exists, researched on its market, validated on its assumptions, and turned into the specification of an MVP — which `dev` can then build | `/biz:biz-help` |
 | `info` | Research that is verified: facts gathered with their sources, cross-referenced against independent ones, audited for reliability and bias, reported with a confidence level each | `/info:info-help` |
 | `store` | An iOS or Android app audited for the App Store and Google Play before a submission, with another author's tool fetched on your machine | `/store:store-setup` |
+| `dp` | Data packages for the Data Platform: a package scaffolded from a working template, changed by the rules that keep it upgradable, checked locally with the Host's own registration stages, and registered; with a local Data Platform in docker | `/dp:dp-help` |
 | `ai-agent` | Nothing of its own: it installs `dev`, `biz` and `info` together | — |
 
 ```
 claude plugin install biz@ai-agent
 claude plugin install info@ai-agent
 claude plugin install store@ai-agent
+claude plugin install dp@ai-agent
 claude plugin install ai-agent@ai-agent     # all three
 ```
 

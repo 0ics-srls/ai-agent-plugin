@@ -1,0 +1,155 @@
+{
+  "realm": "dataplatform",
+  "enabled": true,
+  "displayName": "Data Platform",
+  "registrationAllowed": false,
+  "bruteForceProtected": true,
+  "sslRequired": "none",
+  "accessTokenLifespan": 300,
+  "ssoSessionIdleTimeout": 28800,
+  "ssoSessionMaxLifespan": 36000,
+  "roles": {
+    "realm": [
+      {
+        "name": "operator",
+        "description": "Operates the platform: reads everything, manages Tenants, Grants and keys, runs Operator tools"
+      },
+      {
+        "name": "admin",
+        "description": "Operator plus Plans, billing rules, Tenant deletion and registering packages with a ui section",
+        "composite": true,
+        "composites": {
+          "realm": [
+            "operator"
+          ]
+        }
+      }
+    ]
+  },
+  "clientScopes": [
+    {
+      "name": "platform-api",
+      "description": "Audience and flat roles claim for the platform API (cdm-api and the Gateway internal port)",
+      "protocol": "openid-connect",
+      "attributes": {
+        "include.in.token.scope": "true",
+        "display.on.consent.screen": "false"
+      },
+      "protocolMappers": [
+        {
+          "name": "platform-api-audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "consentRequired": false,
+          "config": {
+            "included.custom.audience": "platform-api",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        },
+        {
+          "name": "preferred-username",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-property-mapper",
+          "consentRequired": false,
+          "config": {
+            "user.attribute": "username",
+            "claim.name": "preferred_username",
+            "jsonType.label": "String",
+            "access.token.claim": "true",
+            "id.token.claim": "false",
+            "userinfo.token.claim": "false"
+          }
+        },
+        {
+          "name": "roles-flat",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-realm-role-mapper",
+          "consentRequired": false,
+          "config": {
+            "claim.name": "roles",
+            "multivalued": "true",
+            "jsonType.label": "String",
+            "access.token.claim": "true",
+            "id.token.claim": "false",
+            "userinfo.token.claim": "false"
+          }
+        }
+      ]
+    }
+  ],
+  "clients": [
+    {
+      "clientId": "platform-console",
+      "name": "Platform Console",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "implicitFlowEnabled": false,
+      "serviceAccountsEnabled": false,
+      "protocol": "openid-connect",
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "$(env:DP_CONSOLE_ORIGIN)/*"
+      },
+      "redirectUris": [
+        "$(env:DP_CONSOLE_ORIGIN)/*"
+      ],
+      "webOrigins": [
+        "$(env:DP_CONSOLE_ORIGIN)"
+      ],
+      "defaultClientScopes": [
+        "basic",
+        "profile",
+        "email",
+        "platform-api"
+      ]
+    },
+    {
+      "clientId": "platform-agent",
+      "name": "Platform Agent",
+      "enabled": true,
+      "publicClient": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "$(env:PLATFORM_AGENT_SECRET)",
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "implicitFlowEnabled": false,
+      "serviceAccountsEnabled": true,
+      "protocol": "openid-connect",
+      "defaultClientScopes": [
+        "basic",
+        "platform-api"
+      ]
+    }
+  ],
+  "users": [
+    {
+      "username": "service-account-platform-agent",
+      "enabled": true,
+      "serviceAccountClientId": "platform-agent",
+      "realmRoles": [
+        "admin"
+      ]
+    },
+    {
+      "username": "$(env:PLATFORM_ADMIN_USERNAME)",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Platform",
+      "lastName": "Admin",
+      "email": "$(env:PLATFORM_ADMIN_USERNAME)@example.invalid",
+      "realmRoles": [
+        "admin"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "$(env:PLATFORM_ADMIN_PASSWORD)",
+          "temporary": false
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "specVersion": "1.1",
+  "type": "stdin",
+  "name": "dp-__PKG__-detect",
+  "version": "0.1.0",
+  "description": "Emits one catalog item per new version of the source CSV file (proc-protocol 1.1).",
+  "author": "__ORG__",
+  "authentication": false,
+  "actions": {
+    "spec": { "description": "Config and output schemas.", "input": { "type": "object", "properties": {} } },
+    "check": { "description": "Validate the config; reach the file once unless dryRun.", "input": { "type": "object", "properties": {} } },
+    "run": { "description": "Emit the file as an item when its content changed since state.", "input": { "type": "object", "properties": {} } },
+    "execute": { "description": "Same as run.", "input": { "type": "object", "properties": {} } },
+    "terminate": { "description": "Stop.", "input": { "type": "object", "properties": {} } }
+  },
+  "execution": { "timeout": 600, "memoryLimit": "256Mi", "cpuLimit": "0.5" }
+}

@@ -1,0 +1,133 @@
+{
+  "realm": "procmon",
+  "enabled": true,
+  "displayName": "ProcessMonitor",
+  "accessTokenLifespan": 300,
+  "ssoSessionMaxLifespan": 36000,
+  "roles": {
+    "realm": [
+      {
+        "name": "admin",
+        "description": "Full access to all resources"
+      },
+      {
+        "name": "user",
+        "description": "Read and create executions"
+      },
+      {
+        "name": "operator",
+        "description": "Start, monitor, and manage execution lifecycle"
+      },
+      {
+        "name": "service",
+        "description": "Only /progress and /callback (Docker processes)"
+      }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "procmon-service",
+      "name": "ProcessMonitor Service",
+      "enabled": true,
+      "publicClient": false,
+      "serviceAccountsEnabled": true,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "secret": "$(env:PROCMON_SERVICE_SECRET)",
+      "protocolMappers": [
+        {
+          "name": "procmon-audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "id.token.claim": "false",
+            "access.token.claim": "true",
+            "included.custom.audience": "procmon-api"
+          }
+        }
+      ]
+    },
+    {
+      "clientId": "procmon-admin",
+      "name": "ProcessMonitor Admin",
+      "enabled": true,
+      "publicClient": false,
+      "serviceAccountsEnabled": true,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "secret": "$(env:PROCMON_ADMIN_SECRET)",
+      "protocolMappers": [
+        {
+          "name": "procmon-audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "id.token.claim": "false",
+            "access.token.claim": "true",
+            "included.custom.audience": "procmon-api"
+          }
+        }
+      ]
+    },
+    {
+      "clientId": "procmon-cdm.api",
+      "name": "Data Platform Host (cdm-api)",
+      "enabled": true,
+      "publicClient": false,
+      "serviceAccountsEnabled": true,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "secret": "$(env:PROCMON_CDM_API_SECRET)",
+      "protocolMappers": [
+        {
+          "name": "procmon-audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "id.token.claim": "false",
+            "access.token.claim": "true",
+            "included.custom.audience": "procmon-api"
+          }
+        }
+      ]
+    }
+  ],
+  "users": [
+    {
+      "username": "service-account-procmon-cdm.api",
+      "enabled": true,
+      "serviceAccountClientId": "procmon-cdm.api",
+      "realmRoles": [
+        "operator",
+        "admin"
+      ]
+    },
+    {
+      "username": "service-account-procmon-service",
+      "enabled": true,
+      "serviceAccountClientId": "procmon-service",
+      "realmRoles": [
+        "service"
+      ]
+    },
+    {
+      "username": "service-account-procmon-admin",
+      "enabled": true,
+      "serviceAccountClientId": "procmon-admin",
+      "clientRoles": {
+        "realm-management": [
+          "manage-clients",
+          "manage-users",
+          "view-realm"
+        ]
+      }
+    }
+  ],
+  "defaultDefaultClientScopes": [
+    "role_list",
+    "profile",
+    "email",
+    "roles"
+  ],
+  "sslRequired": "none"
+}

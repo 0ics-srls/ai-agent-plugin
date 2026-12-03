@@ -1,0 +1,140 @@
+{
+  "$schema": "https://schemas.dataplatform.0ics.ai/dataplatform/1.json",
+  "name": "__PKG__",
+  "version": "0.1.0",
+  "hostApi": "1",
+  "sources": [
+    {
+      "title": "Example open data publisher",
+      "path": "https://example.org/",
+      "licenses": [
+        {
+          "name": "cc-by-4.0",
+          "title": "Creative Commons Attribution 4.0"
+        }
+      ]
+    }
+  ],
+  "sourceTypes": [
+    {
+      "key": "csv",
+      "title": "CSV file",
+      "configSchema": {
+        "type": "object",
+        "required": [
+          "csvUrl"
+        ],
+        "properties": {
+          "csvUrl": {
+            "type": "string",
+            "description": "https URL of the CSV file (first row = column names)"
+          },
+          "keyColumn": {
+            "type": "string",
+            "default": "id",
+            "description": "Column whose value identifies a row"
+          }
+        }
+      },
+      "x-ui": {
+        "order": [
+          "csvUrl",
+          "keyColumn"
+        ],
+        "labels": {
+          "csvUrl": "CSV URL",
+          "keyColumn": "Key column"
+        }
+      }
+    }
+  ],
+  "pipeline": [
+    {
+      "step": "detect",
+      "class": "./classes/detect",
+      "emits": "catalog",
+      "params": {
+        "csvUrl": "${source.config.csvUrl}",
+        "state": "${source.state}"
+      },
+      "retry": {
+        "type": "exponential",
+        "maxAttempts": 3,
+        "interval": "PT5M"
+      },
+      "timeout": "PT10M",
+      "heartbeatMaxSeconds": 300,
+      "allowedHosts": [
+        "example.org"
+      ]
+    },
+    {
+      "step": "fetch",
+      "class": "./classes/fetch",
+      "perItem": true,
+      "chunkSize": 1,
+      "concurrencyLimit": 1,
+      "db": "dataset",
+      "params": {
+        "items": "${items}",
+        "keyColumn": "${source.config.keyColumn}",
+        "sourceId": "${source.id}",
+        "connString": "${dataset.connString}"
+      },
+      "retry": {
+        "type": "fixed",
+        "maxAttempts": 2,
+        "interval": "PT2M"
+      },
+      "timeout": "PT30M",
+      "heartbeatMaxSeconds": 300,
+      "produces": [
+        "ds___PKG_SNAKE__.records",
+        "ds___PKG_SNAKE__.record_changes"
+      ],
+      "allowedHosts": [
+        "example.org"
+      ]
+    }
+  ],
+  "catalog": {
+    "noveltyKey": "url|sha256",
+    "retryFailed": "newUrlOnly"
+  },
+  "dataset": {
+    "schema": "ds___PKG_SNAKE__",
+    "migrations": "schema/migrations",
+    "contract": "serving/dataset.odcs.yaml"
+  },
+  "ui": {
+    "hostUiApi": "1",
+    "entry": "ui/dist/main.js",
+    "styles": [
+      "ui/dist/styles.css"
+    ],
+    "menu": {
+      "label": {
+        "sk": "__PKG__",
+        "en": "__PKG__"
+      },
+      "icon": "pi pi-table",
+      "order": 500
+    },
+    "screens": [
+      {
+        "id": "records",
+        "element": "dp-__PKG__-records",
+        "label": {
+          "sk": "Záznamy",
+          "en": "Records"
+        },
+        "icon": "pi pi-list",
+        "default": true
+      }
+    ],
+    "permissions": [
+      "tools:records_admin_list",
+      "tools:record_set_note"
+    ]
+  }
+}

@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Built inside validate/Dockerfile against the assemblies of the Data Platform image itself (/host): the checks are the Host's own code. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <NoWarn>$(NoWarn);CS1591;CA1031;CA2007</NoWarn>
+    <HostDir Condition="'$(HostDir)' == ''">/host</HostDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <Reference Include="$(HostDir)/DataPlatform.*.dll" Private="false" />
+    <Reference Include="$(HostDir)/Npgsql.dll" Private="false" />
+  </ItemGroup>
+</Project>

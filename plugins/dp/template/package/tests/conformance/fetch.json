@@ -1,0 +1,5 @@
+{
+  "check": { "keyColumn": "id", "dryRun": true },
+  "run": { "items": [], "keyColumn": "id", "dryRun": true },
+  "expect": { "minItems": 0 }
+}

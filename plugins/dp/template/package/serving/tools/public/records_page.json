@@ -1,0 +1,14 @@
+{
+  "description": "Records of the dataset ordered by id. Each row: id (key column value), data (the row as an object, column name to value), updated_at. Optional q: only records whose data contains q (case-insensitive, at most 100 characters). Paged: while truncated is true, call again with cursor = next. Example: {\"q\": \"berlin\"}.",
+  "version": 1,
+  "parameters": {
+    "type": "object",
+    "properties": {
+      "q": { "type": "string", "maxLength": 100, "description": "Text to find anywhere in the row" }
+    }
+  },
+  "annotations": { "readOnlyHint": true, "idempotentHint": true },
+  "maxRows": 200,
+  "timeoutMs": 3000,
+  "pagination": "keyset:id"
+}

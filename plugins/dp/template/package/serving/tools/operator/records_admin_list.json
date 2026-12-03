@@ -1,0 +1,15 @@
+{
+  "description": "Operator list of the records, newest change first: id, data, note, updated_at. take = page size (1..100, default 50), skip = rows to skip (default 0).",
+  "version": 1,
+  "parameters": {
+    "type": "object",
+    "properties": {
+      "take": { "type": "integer", "minimum": 1, "maximum": 100, "default": 50 },
+      "skip": { "type": "integer", "minimum": 0, "default": 0 }
+    }
+  },
+  "annotations": { "readOnlyHint": false, "idempotentHint": true, "destructiveHint": false },
+  "maxRows": 100,
+  "timeoutMs": 3000,
+  "pagination": "none"
+}

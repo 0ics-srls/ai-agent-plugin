@@ -6,6 +6,7 @@
     { "name": "biz", "source": "./plugins/biz", "description": "The funnel of the startup ideas (biz-*): capture, evaluate, techscape, research, validate, MVP spec." },
     { "name": "info", "source": "./plugins/info", "description": "Research verified (info-*): search, cross-reference, audit, report." },
     { "name": "store", "source": "./plugins/store", "description": "An iOS or Android app audited before it is submitted to the App Store or to Google Play (store-*), with the App Store Compliance Playbook of Mirza Iqbal: another author's tool, under the OpenRoots Agent License 2.3, fetched on your machine and never shipped here." },
+    { "name": "dp", "source": "./plugins/dp", "description": "Data packages for the Data Platform (dp-*): scaffold, change, validate locally with the Host's own checks, register; with a local Data Platform in docker." },
     { "name": "ai-agent", "source": "./plugins/ai-agent", "description": "The whole ai-agent set: it installs the plugins dev, biz and info." }
   ]
 }

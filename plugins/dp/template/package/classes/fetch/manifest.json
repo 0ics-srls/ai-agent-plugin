@@ -1,0 +1,17 @@
+{
+  "specVersion": "1.1",
+  "type": "stdin",
+  "name": "dp-__PKG__-fetch",
+  "version": "0.1.0",
+  "description": "Downloads the CSV of each catalog item and upserts its rows into the dataset (proc-protocol 1.1).",
+  "author": "__ORG__",
+  "authentication": false,
+  "actions": {
+    "spec": { "description": "Config and output schemas.", "input": { "type": "object", "properties": {} } },
+    "check": { "description": "Validate the config.", "input": { "type": "object", "properties": {} } },
+    "run": { "description": "Upsert the rows of every item.", "input": { "type": "object", "properties": {} } },
+    "execute": { "description": "Same as run.", "input": { "type": "object", "properties": {} } },
+    "terminate": { "description": "Stop.", "input": { "type": "object", "properties": {} } }
+  },
+  "execution": { "timeout": 1800, "memoryLimit": "512Mi", "cpuLimit": "1" }
+}

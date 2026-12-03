@@ -1,0 +1,341 @@
+# Local Data Platform for package authors: the Host (Console + API, Gateway), the class runner (ProcMon), Keycloak, Postgres, MinIO.
+# Everything is configured by .env (make it with ./init-env.sh; template .env.example). Every port is published on 127.0.0.1 only.
+#
+#   ./init-env.sh                 once: writes .env with fresh random secrets
+#   docker compose up -d          start (first start: ~2 minutes)
+#   docker compose down           stop, keep the data
+#   docker compose down -v        stop and delete every volume of this stack (a fresh platform)
+#
+# Console:  http://localhost:${DP_CONSOLE_PORT}      Gateway (REST /v1, MCP /mcp, OpenAPI):  http://localhost:${DP_GATEWAY_PORT}
+# Keycloak: http://localhost:${DP_KEYCLOAK_PORT}     Postgres: 127.0.0.1:${DP_PG_PORT}       MinIO S3: http://127.0.0.1:${DP_MINIO_PORT}
+name: ${DP_STACK_NAME:-dp-dev}
+
+x-db: &db
+  POSTGRES_PASSWORD: ${DP_PG_SUPERUSER_PASSWORD:?run ./init-env.sh first}
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg17
+    environment:
+      <<: *db
+      POSTGRES_USER: postgres
+      POSTGRES_DB: dataplatform_control
+      DP_CONTROL_PASSWORD: ${DP_CONTROL_PASSWORD:?}
+      DP_ELSA_PASSWORD: ${DP_ELSA_PASSWORD:?}
+      DP_DATASETS_ADMIN_PASSWORD: ${DP_DATASETS_ADMIN_PASSWORD:?}
+      DP_GATEWAY_PASSWORD: ${DP_GATEWAY_PASSWORD:?}
+      PROCMON_DB_PASSWORD: ${PROCMON_DB_PASSWORD:?}
+    # Published: the class containers ProcMon starts reach the dataset database through the host (host.docker.internal:${DP_PG_PORT}).
+    ports:
+      - "${DP_BIND:-127.0.0.1}:${DP_PG_PORT:-54732}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./postgres-init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d dataplatform_control"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.1.5
+    command: ["start-dev"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: kcadmin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KC_ADMIN_PASSWORD:?}
+      # Tokens carry the address the browser uses; the containers reach Keycloak as http://keycloak:8080 (backchannel).
+      KC_HOSTNAME: http://localhost:${DP_KEYCLOAK_PORT:-54791}
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
+      KC_HEALTH_ENABLED: "true"
+    ports:
+      - "127.0.0.1:${DP_KEYCLOAK_PORT:-54791}:8080"
+    volumes:
+      - keycloak:/opt/keycloak/data
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/9000 && printf 'GET /health/ready HTTP/1.0\\r\\n\\r\\n' >&3 && grep -q UP <&3"]
+      interval: 5s
+      timeout: 3s
+      retries: 60
+
+  # One-shot, idempotent: applies keycloak/*.json (realms dataplatform and procmon); the $(env:NAME) placeholders come from .env.
+  keycloak-config:
+    image: adorsys/keycloak-config-cli:6.5.1-26.1.0
+    restart: "no"
+    volumes:
+      - ./keycloak:/config:ro
+    environment:
+      KEYCLOAK_URL: http://keycloak:8080
+      KEYCLOAK_USER: kcadmin
+      KEYCLOAK_PASSWORD: ${KC_ADMIN_PASSWORD:?}
+      KEYCLOAK_AVAILABILITYCHECK_ENABLED: "true"
+      KEYCLOAK_AVAILABILITYCHECK_TIMEOUT: 180s
+      IMPORT_FILES_LOCATIONS: /config/*.json
+      IMPORT_VARSUBSTITUTION_ENABLED: "true"
+      DP_CONSOLE_ORIGIN: http://localhost:${DP_CONSOLE_PORT:-54771}
+      PLATFORM_AGENT_SECRET: ${PLATFORM_AGENT_SECRET:?}
+      PLATFORM_ADMIN_USERNAME: ${PLATFORM_ADMIN_USERNAME:?}
+      PLATFORM_ADMIN_PASSWORD: ${PLATFORM_ADMIN_PASSWORD:?}
+      PROCMON_SERVICE_SECRET: ${PROCMON_SERVICE_SECRET:?}
+      PROCMON_ADMIN_SECRET: ${PROCMON_ADMIN_SECRET:?}
+      PROCMON_CDM_API_SECRET: ${PROCMON_CDM_API_SECRET:?}
+    depends_on:
+      keycloak:
+        condition: service_healthy
+
+  minio:
+    image: minio/minio:RELEASE.2025-09-07T16-13-09Z
+    command: ["server", "/data", "--console-address", ":9001"]
+    environment:
+      MINIO_ROOT_USER: dpminio
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?}
+    ports:
+      - "${DP_BIND:-127.0.0.1}:${DP_MINIO_PORT:-54740}:9000"
+      - "127.0.0.1:${DP_MINIO_CONSOLE_PORT:-54741}:9001"
+    volumes:
+      - minio:/data
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # One-shot, idempotent: bucket ${DP_S3_BUCKET}, anonymous read on <bucket>/public/* only, user dp-publish (read/write on the bucket).
+  minio-init:
+    image: minio/mc:RELEASE.2025-08-13T08-35-41Z
+    restart: "no"
+    environment:
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?}
+      S3_SECRET_KEY: ${S3_SECRET_KEY:?}
+      BUCKET: ${DP_S3_BUCKET:-dp-dev}
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        set -e
+        mc alias set dev http://minio:9000 dpminio "$$MINIO_ROOT_PASSWORD"
+        mc mb --ignore-existing "dev/$$BUCKET"
+        printf '{"Version":"2012-10-17","Statement":[{"Effect":"Allow","Principal":{"AWS":["*"]},"Action":["s3:GetObject"],"Resource":["arn:aws:s3:::%s/public/*"]}]}' "$$BUCKET" > /tmp/read.json
+        printf '{"Version":"2012-10-17","Statement":[{"Effect":"Allow","Action":["s3:GetBucketLocation","s3:ListBucket"],"Resource":["arn:aws:s3:::%s"]},{"Effect":"Allow","Action":["s3:GetObject","s3:PutObject","s3:DeleteObject"],"Resource":["arn:aws:s3:::%s/*"]}]}' "$$BUCKET" "$$BUCKET" > /tmp/rw.json
+        mc anonymous set-json /tmp/read.json "dev/$$BUCKET"
+        mc admin policy create dev dp-publish-rw /tmp/rw.json
+        mc admin user add dev dp-publish "$$S3_SECRET_KEY"
+        mc admin policy attach dev dp-publish-rw --user dp-publish >/dev/null 2>&1 || true
+    depends_on:
+      minio:
+        condition: service_healthy
+
+  # ProcMon: builds the pipeline classes from git and runs them as containers on this Docker engine (docker.sock).
+  procmon-api:
+    image: ${PROCMON_IMAGE_REGISTRY:-localhost/procmon}/procmon-api:${PROCMON_VERSION:-1.0.32}
+    pull_policy: missing
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__DefaultConnection: "Host=postgres;Port=5432;Database=procmon;Username=procmon;Password=${PROCMON_DB_PASSWORD}"
+      ProcessMonitor__Auth__Keycloak__Authority: http://localhost:${DP_KEYCLOAK_PORT:-54791}/realms/procmon
+      ProcessMonitor__Auth__Keycloak__InternalAuthority: http://keycloak:8080/realms/procmon
+      ProcessMonitor__Auth__Keycloak__RequireHttpsMetadata: "false"
+      ProcessMonitor__Auth__Keycloak__ServiceClientSecret: ${PROCMON_SERVICE_SECRET}
+      ProcessMonitor__Auth__Keycloak__AdminClientSecret: ${PROCMON_ADMIN_SECRET}
+      ProcessMonitor__TokenEncryption__Keys__1: ${PROCMON_TOKEN_KEY:?}
+      ProcessMonitor__TokenEncryption__CurrentKeyVersion: "1"
+    volumes:
+      - procmon-repos:/var/procmon/repos
+      - procmon-logs:/var/procmon/api/logs
+      - /var/run/docker.sock:/var/run/docker.sock
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+    depends_on:
+      postgres:
+        condition: service_healthy
+      keycloak-config:
+        condition: service_completed_successfully
+
+  procmon-worker:
+    image: ${PROCMON_IMAGE_REGISTRY:-localhost/procmon}/procmon-worker:${PROCMON_VERSION:-1.0.32}
+    pull_policy: missing
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__DefaultConnection: "Host=postgres;Port=5432;Database=procmon;Username=procmon;Password=${PROCMON_DB_PASSWORD}"
+      ProcessMonitor__Auth__Keycloak__Authority: http://keycloak:8080/realms/procmon
+      ProcessMonitor__Auth__Keycloak__RequireHttpsMetadata: "false"
+      ProcessMonitor__Auth__Keycloak__ServiceClientId: procmon-service
+      ProcessMonitor__Auth__Keycloak__ServiceClientSecret: ${PROCMON_SERVICE_SECRET}
+      ProcessMonitor__Domain__RepositoriesBasePath: /var/procmon/repos
+      ProcessMonitor__Worker__CallbackBaseUrl: http://procmon-api:8080
+      ProcessMonitor__Worker__ExecutionLogsBasePath: /var/procmon/worker/logs
+      ProcessMonitor__Worker__DefaultTimeoutSeconds: "3600"
+      # The class containers get the SAME named volume at /data as the Host (a run's files under /data/<leaf>).
+      ProcessMonitor__Worker__SharedVolumeMounts__0: "${DP_STACK_NAME:-dp-dev}-data:/data"
+      ProcessMonitor__SignalR__HubUrl: http://procmon-api:8080/hubs/process
+      ProcessMonitor__TokenEncryption__Keys__1: ${PROCMON_TOKEN_KEY}
+      ProcessMonitor__TokenEncryption__CurrentKeyVersion: "1"
+    volumes:
+      - procmon-repos:/var/procmon/repos
+      - procmon-logs:/var/procmon/worker/logs
+      - /var/run/docker.sock:/var/run/docker.sock
+    depends_on:
+      procmon-api:
+        condition: service_healthy
+
+  # One-shot: gives ProcMon the git token (when DP_GIT_TOKEN is set) for the orgs whose PRIVATE class repos it must clone. 409 = already there.
+  procmon-git-token:
+    image: curlimages/curl:8.11.1
+    restart: "no"
+    environment:
+      DP_GIT_TOKEN: ${DP_GIT_TOKEN:-}
+      ORGS: ${DP_ALLOWED_ORG:?set DP_ALLOWED_ORG in .env} ${DP_CONTRACT_TEST_ORG:-}
+      CDM_SECRET: ${PROCMON_CDM_API_SECRET}
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        [ -z "$$DP_GIT_TOKEN" ] && { echo "DP_GIT_TOKEN empty: public repos only"; exit 0; }
+        tok=$$(curl -fsS -d grant_type=client_credentials -d client_id=procmon-cdm.api --data-urlencode "client_secret=$$CDM_SECRET" \
+          http://keycloak:8080/realms/procmon/protocol/openid-connect/token | sed 's/.*"access_token":"\([^"]*\)".*/\1/')
+        for org in $$ORGS; do
+          code=$$(curl -s -o /dev/null -w '%{http_code}' -X POST http://procmon-api:8080/api/GitTokens -H "Authorization: Bearer $$tok" \
+            -H 'Content-Type: application/json' -d "{\"name\":\"$$org\",\"organization\":\"$$org\",\"token\":\"$$DP_GIT_TOKEN\"}")
+          echo "git token for $$org: HTTP $$code"
+          case "$$code" in 201|409) ;; *) exit 1;; esac
+        done
+    depends_on:
+      procmon-api:
+        condition: service_healthy
+
+  # The Host: Console (Angular) + REST /api/cdm/* + operator MCP, the package Registry and the pipeline runtime.
+  cdm-api:
+    image: ${DP_IMAGE_REGISTRY:-localhost/dataplatform}/dataplatform-api:${DP_VERSION:-1.0.0}
+    pull_policy: missing
+    ports:
+      - "127.0.0.1:${DP_CONSOLE_PORT:-54771}:53971"
+    environment:
+      # Development: allows the plain-http Keycloak of this stack. Never use this stack for real data.
+      ASPNETCORE_ENVIRONMENT: Development
+      URLS: http://0.0.0.0:53971
+      DATAPLATFORM_DB: "Host=postgres;Port=5432;Database=dataplatform_control;Username=dp_control;Password=${DP_CONTROL_PASSWORD}"
+      Elsa__Db: "Host=postgres;Port=5432;Database=dataplatform_elsa;Username=dp_elsa;Password=${DP_ELSA_PASSWORD}"
+      Platform__Datasets__AdminConnectionString: "Host=postgres;Port=5432;Database=dataplatform_data;Username=dp_datasets_admin;Password=${DP_DATASETS_ADMIN_PASSWORD}"
+      Platform__Datasets__RolePasswordPepper: ${PLATFORM_ROLE_PEPPER:?}
+      # Where a class container reaches the dataset database: through the host port of postgres.
+      Platform__Datasets__ClassSideHost: ${DP_CLASS_HOST:-host.docker.internal}
+      Platform__Datasets__ClassSidePort: ${DP_PG_PORT:-54732}
+      Cdm__DataRoot: /data
+      ProcMon__BaseUrl: http://procmon-api:8080
+      ProcMon__Keycloak__Authority: http://keycloak:8080/realms/procmon
+      ProcMon__Keycloak__ClientId: procmon-cdm.api
+      ProcMon__Keycloak__ClientSecret: ${PROCMON_CDM_API_SECRET}
+      # Package sources: https://github.com/<org>/<repo> of these orgs only (the Host accepts no other source).
+      Platform__Registry__AllowedOrgs__0: ${DP_ALLOWED_ORG:?set DP_ALLOWED_ORG in .env}
+      Platform__Registry__AllowedOrgs__1: ${DP_CONTRACT_TEST_ORG:-${DP_ALLOWED_ORG}}
+      Platform__Registry__GitToken: ${DP_GIT_TOKEN:-}
+      Platform__Registry__WorkRoot: /data/platform/work
+      Platform__Registry__ApplyMigrationsOnStart: "true"
+      Platform__Registry__ClassBuildTimeoutMinutes: "30"
+      Platform__Registry__ClassRunTimeoutMinutes: "10"
+      Platform__Registry__PollSeconds: "3"
+      Platform__Registry__ContractTestClass__GitUrl: ${DP_CONTRACT_TEST_GIT_URL:-}
+      Platform__Registry__ContractTestClass__Ref: ${DP_CONTRACT_TEST_REF:-}
+      PLATFORM__SECRETS__CURRENTKEYID: K1
+      PLATFORM__SECRETS__KEYS__K1: ${PLATFORM_SECRETS_KEY_K1:?}
+      # Object storage Host secrets for a step that declares them (secrets: [S3_ENDPOINT, ...]): the MinIO of this stack.
+      PLATFORM__HOSTSECRETS__S3_ENDPOINT: http://${DP_CLASS_HOST:-host.docker.internal}:${DP_MINIO_PORT:-54740}
+      PLATFORM__HOSTSECRETS__S3_REGION: us-east-1
+      PLATFORM__HOSTSECRETS__S3_BUCKET: ${DP_S3_BUCKET:-dp-dev}
+      PLATFORM__HOSTSECRETS__S3_ACCESS_KEY: dp-publish
+      PLATFORM__HOSTSECRETS__S3_SECRET_KEY: ${S3_SECRET_KEY}
+      PackageUi__Root: /data/platform/package-ui
+      PackageUi__MaxBytes: "5242880"
+      PackageUi__CacheSeconds: "60"
+      PackageUi__Csp__ConnectSrc__0: http://localhost:${DP_KEYCLOAK_PORT:-54791}
+      PackageUi__PublicObjects__BaseUrl: http://127.0.0.1:${DP_MINIO_PORT:-54740}/${DP_S3_BUCKET:-dp-dev}/
+      Platform__Gateway__InternalBaseUrl: http://gateway:53961
+      Platform__Webhooks__AllowHttp: "true"
+      Platform__Webhooks__AllowPrivateNetworks: "true"
+      # Operator login: the browser signs in at localhost:${DP_KEYCLOAK_PORT}; the container reads the keys from keycloak:8080.
+      Platform__Auth__Authority: http://localhost:${DP_KEYCLOAK_PORT:-54791}/realms/dataplatform
+      Platform__Auth__MetadataAddress: http://keycloak:8080/realms/dataplatform/.well-known/openid-configuration
+      Platform__Auth__Audience: platform-api
+      Platform__Auth__RequireHttpsMetadata: "false"
+      Platform__Auth__Console__Url: http://localhost:${DP_KEYCLOAK_PORT:-54791}
+      Platform__Auth__Console__Realm: dataplatform
+      Platform__Auth__Console__ClientId: platform-console
+      Platform__Cors__AllowedOrigins__0: http://localhost:${DP_CONSOLE_PORT:-54771}
+      Platform__Access__Pepper__Current: "1"
+      Platform__Access__Pepper__Versions__1: ${PLATFORM_ACCESS_PEPPER:?}
+    # Host secrets your steps declare (secrets: [MY_API_KEY]): put PLATFORM__HOSTSECRETS__MY_API_KEY=... in host-secrets.env (optional, never commit it).
+    env_file:
+      - path: ./host-secrets.env
+        required: false
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/53971 && printf \"GET /api/cdm/health HTTP/1.0\\r\\n\\r\\n\" >&3 && grep -q \" 200 \" <&3'"]
+      interval: 10s
+      retries: 30
+      start_period: 40s
+    depends_on:
+      postgres:
+        condition: service_healthy
+      keycloak-config:
+        condition: service_completed_successfully
+      procmon-api:
+        condition: service_healthy
+
+  # One-shot after cdm-api migrated the control database: the Gateway login gets exactly the tables it reads and writes.
+  db-grants:
+    image: pgvector/pgvector:pg17
+    restart: "no"
+    environment:
+      PGPASSWORD: ${DP_CONTROL_PASSWORD}
+    volumes:
+      - ./postgres-init/sql/control-db-gateway-grants.sql:/grants.sql:ro
+    entrypoint: ["psql", "-v", "ON_ERROR_STOP=1", "--no-psqlrc", "-h", "postgres", "-U", "dp_control", "-d", "dataplatform_control", "-f", "/grants.sql"]
+    depends_on:
+      cdm-api:
+        condition: service_healthy
+
+  # The Gateway: the consumer surface of the packages' Tools (REST /v1, MCP /mcp, OpenAPI), API keys made in the Console.
+  gateway:
+    image: ${DP_IMAGE_REGISTRY:-localhost/dataplatform}/dataplatform-gateway:${DP_VERSION:-1.0.0}
+    pull_policy: missing
+    ports:
+      - "127.0.0.1:${DP_GATEWAY_PORT:-54760}:53960"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      Gateway__ControlDb: "Host=postgres;Port=5432;Database=dataplatform_control;Username=dp_gateway;Password=${DP_GATEWAY_PASSWORD}"
+      Gateway__DataDb: "Host=postgres;Port=5432;Database=dataplatform_data;Username=dp_gateway;Password=${DP_GATEWAY_PASSWORD}"
+      Gateway__RolePasswordPepper: ${PLATFORM_ROLE_PEPPER}
+      Gateway__Auth__Mode: External
+      Platform__Auth__Authority: http://localhost:${DP_KEYCLOAK_PORT:-54791}/realms/dataplatform
+      Platform__Auth__MetadataAddress: http://keycloak:8080/realms/dataplatform/.well-known/openid-configuration
+      Platform__Auth__Audience: platform-api
+      Platform__Auth__RequireHttpsMetadata: "false"
+      Platform__Access__Pepper__Current: "1"
+      Platform__Access__Pepper__Versions__1: ${PLATFORM_ACCESS_PEPPER}
+      Platform__Webhooks__WatchIntervalSeconds: "15"
+      # The Gateway refuses to start without a Jina key. Only Tools with x-embed (semantic search) call Jina; without a real key they fail.
+      Jina__ApiKey: ${JINA_API_KEY:-none}
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/53960"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    depends_on:
+      db-grants:
+        condition: service_completed_successfully
+
+volumes:
+  pgdata:
+  keycloak:
+  minio:
+  procmon-repos:
+  procmon-logs:
+  # Shared by the Host and the class containers ProcMon starts; its name is fixed so ProcMon can mount it by name.
+  data:
+    name: ${DP_STACK_NAME:-dp-dev}-data

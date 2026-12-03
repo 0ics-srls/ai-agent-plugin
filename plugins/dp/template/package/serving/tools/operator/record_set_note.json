@@ -1,0 +1,16 @@
+{
+  "description": "Set the operator note of one record. id = record id (required), note = text (0..500 characters; empty clears it). Returns id, note and affected_rows (0 = no such record, nothing changed).",
+  "version": 1,
+  "parameters": {
+    "type": "object",
+    "properties": {
+      "id": { "type": "string", "minLength": 1 },
+      "note": { "type": "string", "maxLength": 500 }
+    },
+    "required": ["id", "note"]
+  },
+  "annotations": { "readOnlyHint": false, "idempotentHint": true, "destructiveHint": false },
+  "maxRows": 1,
+  "timeoutMs": 3000,
+  "pagination": "none"
+}

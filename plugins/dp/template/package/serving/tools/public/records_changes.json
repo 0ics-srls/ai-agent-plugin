@@ -1,0 +1,9 @@
+{
+  "description": "Changefeed of the records: pos (position), record_id, op (insert or update), changed_at, data (the record now). No cursor = from the start. Store next; call again with cursor = next while truncated is true, later poll with the stored next to get only what changed since. limit = page size.",
+  "version": 1,
+  "parameters": { "type": "object", "properties": {} },
+  "annotations": { "readOnlyHint": true, "idempotentHint": true },
+  "maxRows": 1000,
+  "timeoutMs": 5000,
+  "pagination": "changefeed:pos"
+}

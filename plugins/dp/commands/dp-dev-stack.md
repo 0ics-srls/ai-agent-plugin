@@ -43,6 +43,10 @@ Then set in `$D/.env` (edit those lines only; ask the user only for what you can
   package to Ready. dp-validate is not affected (it ships its own contract checker). There is no public default yet.
 - Linux: `DP_CLASS_HOST=172.17.0.1` and `DP_BIND=172.17.0.1` (class containers reach Postgres and MinIO through the
   docker bridge).
+- `DP_PACKAGES_DIR`: the folder that holds the user's package folders (for example the parent folder of the package
+  repo), to register one as `local:<folder>` without pushing. Default `./packages` in `$D`. After a change:
+  `docker compose up -d cdm-api`.
+- `JINA_API_KEY`: optional; without it Tools with `x-embed` answer without semantic ranking.
 
 When the plugin was updated, compare `${CLAUDE_PLUGIN_ROOT}/dev-stack/` with `$D/` (except `.env`) and copy the newer files.
 

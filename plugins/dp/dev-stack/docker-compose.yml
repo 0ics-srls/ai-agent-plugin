@@ -239,6 +239,11 @@ services:
       Platform__Registry__PollSeconds: "3"
       Platform__Registry__ContractTestClass__GitUrl: ${DP_CONTRACT_TEST_GIT_URL:-}
       Platform__Registry__ContractTestClass__Ref: ${DP_CONTRACT_TEST_REF:-}
+      # Registration from a local folder: source local:<folder> = ${DP_PACKAGES_DIR}/<folder> (Development only). ProcMon clones the
+      # snapshot of the folder from cdm-api at CloneBaseUrl/local-git/<folder>.git.
+      Platform__Registry__LocalSources__Enabled: "true"
+      Platform__Registry__LocalSources__Roots__0: /packages
+      Platform__Registry__LocalSources__CloneBaseUrl: http://cdm-api:53971
       PLATFORM__SECRETS__CURRENTKEYID: K1
       PLATFORM__SECRETS__KEYS__K1: ${PLATFORM_SECRETS_KEY_K1:?}
       # Object storage Host secrets for a step that declares them (secrets: [S3_ENDPOINT, ...]): the MinIO of this stack.
@@ -274,6 +279,8 @@ services:
       - "host.docker.internal:host-gateway"
     volumes:
       - data:/data
+      # The folder that holds your package folders (read only): register one as local:<folder>.
+      - ${DP_PACKAGES_DIR:-./packages}:/packages:ro
     healthcheck:
       test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/53971 && printf \"GET /api/cdm/health HTTP/1.0\\r\\n\\r\\n\" >&3 && grep -q \" 200 \" <&3'"]
       interval: 10s
@@ -319,8 +326,8 @@ services:
       Platform__Access__Pepper__Current: "1"
       Platform__Access__Pepper__Versions__1: ${PLATFORM_ACCESS_PEPPER}
       Platform__Webhooks__WatchIntervalSeconds: "15"
-      # The Gateway refuses to start without a Jina key. Only Tools with x-embed (semantic search) call Jina; without a real key they fail.
-      Jina__ApiKey: ${JINA_API_KEY:-none}
+      # Optional. Only Tools with x-embed (semantic search) use Jina; without a key they answer unranked, with the warning embed_not_configured.
+      Jina__ApiKey: ${JINA_API_KEY:-}
     healthcheck:
       test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/53960"]
       interval: 10s

@@ -48,7 +48,8 @@ MinIO through the published ports at `DP_CLASS_HOST` (Docker Desktop: `host.dock
 | `DP_ALLOWED_ORG` | The GitHub org (or user) of your package repos. The Host registers only `https://github.com/<org>/<repo>`. |
 | `DP_GIT_TOKEN` | A GitHub token that reads your private repos (empty: public repos only). |
 | `DP_CONTRACT_TEST_GIT_URL`, `DP_CONTRACT_TEST_REF`, `DP_CONTRACT_TEST_ORG` | The contract-test class the Host runs at registration. Ask the platform team. Empty: registration fails at stage contractTest. |
-| `JINA_API_KEY` | Only for Tools with `x-embed` (semantic search). |
+| `JINA_API_KEY` | Optional, only for Tools with `x-embed` (semantic search); without it they answer unranked (warning `embed_not_configured`). |
+| `DP_PACKAGES_DIR` | The folder with your package folders, mounted read-only into `cdm-api`: register one as `local:<folder>` without pushing. |
 | `DP_*_PORT`, `DP_STACK_NAME` | Ports and the compose project name, to run beside other stacks. |
 
 Host secrets your packages need (for example an LLM key) go into `host-secrets.env` in this folder, one line each:
@@ -56,6 +57,7 @@ Host secrets your packages need (for example an LLM key) go into `host-secrets.e
 
 ## Limits
 
-- Registration reads git from GitHub only: there is no registration from a local folder. `/dp:dp-validate` checks a
+- Registration reads git from GitHub, or on this stack a folder of `DP_PACKAGES_DIR` (`local:<folder>`, Development only:
+  `cdm-api` serves its snapshot to ProcMon at `http://cdm-api:53971/local-git/<folder>.git`). `/dp:dp-validate` checks a
   local folder with the same stages, without registering it.
 - Plain HTTP: the Console and Keycloak are reached as `localhost`. Do not expose the ports.

@@ -9,8 +9,10 @@ description: "Register a data package on a Data Platform (the local dev stack or
 
 ## What the Host needs
 - The package in a GitHub repo `https://github.com/<org>/dp-<name>`, with `<org>` on the Host's allow list
-  (`DP_ALLOWED_ORG` on the dev stack). There is no registration from a local folder: push first.
-- A ref: a tag `v<version>` (always, on a real platform), or a branch or commit (dev stack only, for tries).
+  (`DP_ALLOWED_ORG` on the dev stack). On the dev stack only, also a local folder: `local:<folder>`, where `<folder>`
+  is a folder of `DP_PACKAGES_DIR` (see "Local folder" below). A real platform refuses `local:`.
+- A ref: a tag `v<version>` (always, on a real platform), or a branch or commit (dev stack only, for tries). A
+  `local:` source needs no ref.
 - A private repo: the Host's git token must read it (`DP_GIT_TOKEN` on the dev stack).
 - A user with role `operator`, or `admin` when the package has a `ui` section.
 - Dev stack: the contract-test class set (`DP_CONTRACT_TEST_GIT_URL`, `_REF`, `_ORG` in `.env`). Without it every
@@ -26,12 +28,21 @@ git tag v<version> && git push origin main v<version>
 Never move or delete a pushed tag. A fix is a new version and a new tag.
 
 ### 2. First registration, or upgrade?
-New package name on this Host: REGISTER (step 3). Already registered (Console, Balíky): UPGRADE (step 4). Do not
-register a higher version of a registered package with the plain register call: it skips the upgrade rules.
+New package name on this Host: REGISTER (step 3). Already registered (Console, Balíky): UPGRADE (step 4). The plain
+register call refuses a higher version of a registered package (stage manifest, `UpgradeRequiresPlan`): every new
+version of a registered package goes through the upgrade plan.
+
+### Local folder (dev stack only)
+For tries before you push: the dev stack mounts `DP_PACKAGES_DIR` (in `~/.dp-dev-stack/.env`, read-only) and registers
+`local:<folder>` = `DP_PACKAGES_DIR/<folder>`. The Host stores the folder content as a git commit (files your
+`.gitignore` lists are left out); the same content is the same commit. Register it like a git repo (step 3, source
+`local:<folder>`, ref empty in the Console, `"ref":"local"` in the API); a later change is a new version, through the
+upgrade plan (step 4, the plan keeps `local:<folder>`). Change no file between showing the plan and confirming it: the
+confirm then fails with `ShaMismatch`, plan again. Release a real version from git, with a tag (step 1).
 
 ### 3. Register
 **Console** (Slovak): Platforma > Balíky > **Registrovať balík**. Git URL repozitára = `https://github.com/<org>/dp-<name>`,
-Git ref = `v<version>`, **Registrovať**. The dialog lists the stages live. Success: the version is **Pripravený** (Ready).
+Git ref = `v<version>` (for `local:<folder>`: leave Git ref empty), **Registrovať**. The dialog lists the stages live. Success: the version is **Pripravený** (Ready).
 
 **API** (scripts, agents). On the dev stack the client `platform-agent` (secret `PLATFORM_AGENT_SECRET` in
 `~/.dp-dev-stack/.env`) has the needed role. Read the secret into a variable; never echo it.
@@ -79,6 +90,10 @@ Show the user the plan and get their yes before you confirm: confirming changes 
 | checkout: ref not found | The tag was not pushed: `git push origin v<version>`. |
 | checkout: `could not read Username for 'https://github.com'` | The repo does not exist, or it is private and the Host has no token for it (`DP_GIT_TOKEN`). |
 | manifest: version not higher | Raise `version`, tag again. |
+| manifest: `UpgradeRequiresPlan` | The package is registered: a new version goes through the upgrade plan (step 4). |
+| checkout: `No folder '<folder>' with a dataplatform.json` | `local:<folder>` is not a folder of `DP_PACKAGES_DIR` with a `dataplatform.json`. |
+| checkout: `Local package sources are not enabled` | `local:` works only on the dev stack (Development). Push and register the git URL. |
+| tools: `ToolNotServable` | The Gateway would not serve that Tool (name, reserved parameter, keyset order, pagination, duplicate MCP name). The message names the rule; `dp-validate` shows it too. |
 | classes: build failed / clone failed | The class `Dockerfile` or `Dockerfile.test` fails, or the repo is private without a token. |
 | contractTest: class not configured | Dev stack without `DP_CONTRACT_TEST_GIT_URL` / `_REF`: ask the platform team for them. |
 | ui: `UiRequiresAdmin` | Register as a user with role `admin`. |

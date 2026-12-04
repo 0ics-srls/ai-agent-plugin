@@ -4,7 +4,7 @@ description: "Create a new data package from the shipped template (detect + fetc
 
 ## Prerequisites
 - If not read this session: `${CLAUDE_PLUGIN_ROOT}/commands/mind-sets/dp.md`
-- Read `${CLAUDE_PLUGIN_ROOT}/references/pipeline.md` and `${CLAUDE_PLUGIN_ROOT}/references/manifest.md` before step 3.
+- Read `${CLAUDE_PLUGIN_ROOT}/support/dp/references/pipeline.md` and `${CLAUDE_PLUGIN_ROOT}/support/dp/references/manifest.md` before step 3.
 
 ## What it does
 Copies a package that already passes every registration check, then changes it, one part at a time, into the user's
@@ -26,9 +26,9 @@ Never ask about the Host, the protocol or the file layout: those are fixed.
 
 ### 2. Copy the template
 ```bash
-bash "${CLAUDE_PLUGIN_ROOT}/template/new-package.sh" <name> <target-dir> <github-org>   # name the folder dp-<name>
+bash "${CLAUDE_PLUGIN_ROOT}/support/dp/template/new-package.sh" <name> <target-dir> <github-org>   # name the folder dp-<name>
 cd <target-dir> && git init -b main
-bash "${CLAUDE_PLUGIN_ROOT}/validate/dp-validate.sh" . --quick
+bash "${CLAUDE_PLUGIN_ROOT}/support/dp/validate/dp-validate.sh" . --quick
 ```
 The repo name is `dp-<name>`. The template is a CSV package: `detect` emits the file when its hash changes, `fetch`
 upserts the rows into `records` and logs each change in `record_changes`; Tools `records_page` (keyset paging) and
@@ -61,6 +61,6 @@ Remove every template leftover the package does not use (a table, a Tool, a test
 ### 4. Done when
 - `dp-validate.sh .` ends with `RESULT: PASSED`.
 - The classes ran once for real on a small Source (only free sources; ask before any call that costs money), and a
-  second time writing nothing: `${CLAUDE_PLUGIN_ROOT}/template/run-class.sh`, see `references/proc-protocol.md`
+  second time writing nothing: `${CLAUDE_PLUGIN_ROOT}/support/dp/template/run-class.sh`, see `references/proc-protocol.md`
   ("Run a class by hand"). Feed the `items` of the detect result to the next step; `--db` for a `db: dataset` step.
 - First commit. Then `/dp:dp-register`.

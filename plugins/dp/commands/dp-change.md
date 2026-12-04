@@ -5,7 +5,7 @@ description: "Change a data package: add or change a pipeline step (class), a To
 ## Prerequisites
 - If not read this session: `${CLAUDE_PLUGIN_ROOT}/commands/mind-sets/dp.md`
 - Is the package registered anywhere already? (ask, or check the Console). If yes, also read
-  `${CLAUDE_PLUGIN_ROOT}/references/versioning.md` first: the changes below then have upgrade rules.
+  `${CLAUDE_PLUGIN_ROOT}/support/dp/references/versioning.md` first: the changes below then have upgrade rules.
 
 ## Steps
 
@@ -46,6 +46,6 @@ major for a breaking change (plus its release note). Not registered yet: leave i
 
 ### 5. Validate
 ```bash
-bash "${CLAUDE_PLUGIN_ROOT}/validate/dp-validate.sh" <package-dir>
+bash "${CLAUDE_PLUGIN_ROOT}/support/dp/validate/dp-validate.sh" <package-dir>
 ```
 Until `RESULT: PASSED`. Then commit, and `/dp:dp-register` (an upgrade for a registered package: read the plan).

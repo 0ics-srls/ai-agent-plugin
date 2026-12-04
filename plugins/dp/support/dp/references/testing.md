@@ -140,7 +140,7 @@ How to keep it so:
 every Tool test (with `PREPARE` of each Tool), the contract test and the conformance of each class:
 
 ```bash
-bash "${CLAUDE_PLUGIN_ROOT}/validate/dp-validate.sh" .
+bash "${CLAUDE_PLUGIN_ROOT}/support/dp/validate/dp-validate.sh" .
 ```
 
 What it does not cover: the upgrade rules against a registered version (read the upgrade plan, `/dp:dp-register`).

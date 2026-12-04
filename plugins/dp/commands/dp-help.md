@@ -41,17 +41,17 @@ WORDS
   Ready       the status of a package version that registered and serves
 
 REFERENCES (read the one you need, when you need it)
-  ${CLAUDE_PLUGIN_ROOT}/references/manifest.md            dataplatform.json, every field
-  ${CLAUDE_PLUGIN_ROOT}/references/pipeline.md            sources, detect, catalog, items, runs, class pinning, workspace
-  ${CLAUDE_PLUGIN_ROOT}/references/proc-protocol.md       what a class is and how it talks
-  ${CLAUDE_PLUGIN_ROOT}/references/database-migrations.md schema, roles, what a migration may contain
-  ${CLAUDE_PLUGIN_ROOT}/references/serving-tools.md       Tools, pagination, limits, public vs operator
-  ${CLAUDE_PLUGIN_ROOT}/references/dataset-contract.md    the ODCS data contract
-  ${CLAUDE_PLUGIN_ROOT}/references/package-ui.md          operator Screens
-  ${CLAUDE_PLUGIN_ROOT}/references/secrets-storage.md     Host secrets, Source secrets, object storage
-  ${CLAUDE_PLUGIN_ROOT}/references/versioning.md          versions, upgrades, breaking changes, release notes
-  ${CLAUDE_PLUGIN_ROOT}/references/testing.md             the tests a package has, no paid calls
-  ${CLAUDE_PLUGIN_ROOT}/references/troubleshooting.md     every registration error: cause and fix
+  ${CLAUDE_PLUGIN_ROOT}/support/dp/references/manifest.md            dataplatform.json, every field
+  ${CLAUDE_PLUGIN_ROOT}/support/dp/references/pipeline.md            sources, detect, catalog, items, runs, class pinning, workspace
+  ${CLAUDE_PLUGIN_ROOT}/support/dp/references/proc-protocol.md       what a class is and how it talks
+  ${CLAUDE_PLUGIN_ROOT}/support/dp/references/database-migrations.md schema, roles, what a migration may contain
+  ${CLAUDE_PLUGIN_ROOT}/support/dp/references/serving-tools.md       Tools, pagination, limits, public vs operator
+  ${CLAUDE_PLUGIN_ROOT}/support/dp/references/dataset-contract.md    the ODCS data contract
+  ${CLAUDE_PLUGIN_ROOT}/support/dp/references/package-ui.md          operator Screens
+  ${CLAUDE_PLUGIN_ROOT}/support/dp/references/secrets-storage.md     Host secrets, Source secrets, object storage
+  ${CLAUDE_PLUGIN_ROOT}/support/dp/references/versioning.md          versions, upgrades, breaking changes, release notes
+  ${CLAUDE_PLUGIN_ROOT}/support/dp/references/testing.md             the tests a package has, no paid calls
+  ${CLAUDE_PLUGIN_ROOT}/support/dp/references/troubleshooting.md     every registration error: cause and fix
 
 MINDSET
   ${CLAUDE_PLUGIN_ROOT}/commands/mind-sets/dp.md — idempotent steps, immutable objects, additive migrations, free tests.

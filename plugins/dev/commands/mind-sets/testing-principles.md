@@ -104,6 +104,13 @@ tests, at every level — and a chain of commands stops at the first one that fa
 read as "x failed of y": the first failure is what gets fixed, and then the run starts again. Where a
 runner cannot stop there, the language's overlay says how far it goes.
 
+6.4 **The runs that measure sit apart from the tests that prove a function.** A functional test
+proves that a behaviour works. A performance run, a robustness run, a run repeated to find an
+unstable test measure something else — how fast, how far, how reliably. They are runs of their own,
+kept out of the functional runs by the runner's own configuration, as 6.2 keeps the slow tests out of
+the fast run. They belong to development: its final gate runs them. What is published is proved by
+the functional tests, and a release does not wait for a measure.
+
 ## 7. A suite that stays fast as it grows
 
 7.1 **The tests run in parallel.** Each test owns its data and its resources and depends on no other

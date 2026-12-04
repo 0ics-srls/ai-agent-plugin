@@ -5,7 +5,7 @@ description: "Start, stop, reset or check a local Data Platform in docker (Conso
 ## Prerequisites
 - If not read this session: `${CLAUDE_PLUGIN_ROOT}/commands/mind-sets/dp.md`
 - Docker with compose v2 (Docker Desktop on Windows and macOS; Docker Engine on Linux), and bash (Git Bash on Windows).
-- The page of the stack: `${CLAUDE_PLUGIN_ROOT}/dev-stack/README.md` (services, ports, settings). Read it once.
+- The page of the stack: `${CLAUDE_PLUGIN_ROOT}/support/dp/dev-stack/README.md` (services, ports, settings). Read it once.
 
 ## What it gives
 A whole Data Platform on 127.0.0.1: the Console at http://localhost:54771, the Gateway at http://localhost:54760,
@@ -26,7 +26,7 @@ None found: ask the user where the images come from (a registry the platform tea
 The stack lives in `~/.dp-dev-stack`, outside the plugin (the plugin folder is replaced on update).
 ```bash
 D=~/.dp-dev-stack
-mkdir -p "$D" && cp -Rn "${CLAUDE_PLUGIN_ROOT}/dev-stack/." "$D/"
+mkdir -p "$D" && cp -Rn "${CLAUDE_PLUGIN_ROOT}/support/dp/dev-stack/." "$D/"
 cd "$D" && ./init-env.sh --org <github-org-of-the-package>
 ```
 `init-env.sh` writes `.env` with fresh random secrets and never overwrites an existing one. It prints the Console user;
@@ -40,7 +40,7 @@ Then set in `$D/.env` (edit those lines only; ask the user only for what you can
   the file themselves.
 - `DP_CONTRACT_TEST_GIT_URL`, `DP_CONTRACT_TEST_REF`, `DP_CONTRACT_TEST_ORG`: the contract-test class the platform team
   names. Empty = EVERY registration on this stack fails at stage contractTest: the stack can then not bring a
-  package to Ready. dp-validate is not affected (it ships its own contract checker). There is no public default yet.
+  package to Ready. /dp:dp-validate is not affected (it ships its own contract checker). There is no public default yet.
 - Linux: `DP_CLASS_HOST=172.17.0.1` and `DP_BIND=172.17.0.1` (class containers reach Postgres and MinIO through the
   docker bridge).
 - `DP_PACKAGES_DIR`: the folder that holds the user's package folders (for example the parent folder of the package
@@ -48,7 +48,7 @@ Then set in `$D/.env` (edit those lines only; ask the user only for what you can
   `docker compose up -d cdm-api`.
 - `JINA_API_KEY`: optional; without it Tools with `x-embed` answer without semantic ranking.
 
-When the plugin was updated, compare `${CLAUDE_PLUGIN_ROOT}/dev-stack/` with `$D/` (except `.env`) and copy the newer files.
+When the plugin was updated, compare `${CLAUDE_PLUGIN_ROOT}/support/dp/dev-stack/` with `$D/` (except `.env`) and copy the newer files.
 
 ### 3. Up, check, down
 ```bash

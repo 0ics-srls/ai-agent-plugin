@@ -1,6 +1,6 @@
 # ai-agent — a development workflow for Claude Code
 
-**v2.32.3** · by 0ics srl · [how it works](FLOW.md)
+**v2.32.5** · by 0ics srl · [how it works](FLOW.md)
 
 `dev` is a Claude Code plugin that makes the agent work the way a careful developer does: it listens
 before it reads, looks for what already exists before it writes, has you approve the structure and
@@ -167,8 +167,7 @@ what else still names the submodule (a pipeline, a script) and commits.
 
 ## The other plugins of this catalogue
 
-The catalogue has four more plugins: two for work that is not software development, one that
-audits an app for the stores, and one that writes data packages for the Data Platform. They stand on their own: none needs `dev`, and `dev` needs none.
+The other plugins of the catalogue stand on their own: none needs `dev`, and `dev` needs none.
 
 | Plugin | What it does | Start |
 |---|---|---|

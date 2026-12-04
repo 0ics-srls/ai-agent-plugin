@@ -8,7 +8,7 @@ description: "Check a data package locally with the Host's own registration chec
   The stack itself does not have to run.
 
 ## How it works (and why it stays in sync)
-`${CLAUDE_PLUGIN_ROOT}/validate/dp-validate.sh` builds a small runner ON TOP of the `dataplatform-api` image and calls
+`${CLAUDE_PLUGIN_ROOT}/support/dp/validate/dp-validate.sh` builds a small runner ON TOP of the `dataplatform-api` image and calls
 the Host's own registration stages from that image's code. The checks and messages are the Host's, of exactly that
 version: a new Host image gives new checks with no plugin change. For the stages that need a database it starts a
 throw-away Postgres set up like the Host's (removed at the end). Classes are built with `docker build`; their
@@ -27,8 +27,8 @@ Not covered locally (only at a real registration):
 
 ### 1. Run it
 ```bash
-bash "${CLAUDE_PLUGIN_ROOT}/validate/dp-validate.sh" <package-dir>            # all stages, 1-5 minutes
-bash "${CLAUDE_PLUGIN_ROOT}/validate/dp-validate.sh" <package-dir> --quick    # manifest, static checks, compile: seconds
+bash "${CLAUDE_PLUGIN_ROOT}/support/dp/validate/dp-validate.sh" <package-dir>            # all stages, 1-5 minutes
+bash "${CLAUDE_PLUGIN_ROOT}/support/dp/validate/dp-validate.sh" <package-dir> --quick    # manifest, static checks, compile: seconds
 ```
 Settings come from the environment or from `~/.dp-dev-stack/.env`: `DP_IMAGE_REGISTRY`, `DP_VERSION` (which Host image),
 `DP_ALLOWED_ORG` (your GitHub org; default `your-org`), `DP_GIT_TOKEN` (only for classes in other private repos).
@@ -44,7 +44,7 @@ One line per stage: `PASS`, `FAIL` with EVERY issue of that stage (`Code: messag
 It stops at the first failed stage, like a registration. The last line is `RESULT: PASSED` or `RESULT: FAILED`.
 
 ### 3. Fix and repeat
-For each issue: find its code in `${CLAUDE_PLUGIN_ROOT}/references/troubleshooting.md`, fix the cause, run again.
+For each issue: find its code in `${CLAUDE_PLUGIN_ROOT}/support/dp/references/troubleshooting.md`, fix the cause, run again.
 Use `--quick` while editing the manifest, Tools or UI; the full run before a commit you will tag.
 
 Fix the package, never the check. If a check looks wrong for a good reason, tell the user: it is a Host question.

@@ -37,7 +37,7 @@ SQL
   pw=$(docker exec $pg cat /tmp/pw)
   conn="Host=$pg;Port=5432;Database=postgres;Username=$role;Password=$pw"
   params=$(printf '%s' "$params" | CONN="$conn" python -c "import json,os,sys;p=json.load(sys.stdin);p['connString']=os.environ['CONN'];print(json.dumps(p))")
-  run_args+=(--network $net)
+  run_args+=(--network "$net")
 fi
 line=$(printf '%s' "$params" | "$py" -c "import json,sys;p=json.load(sys.stdin);p.update({'_action':'run','_meta':{'executionId':'00000000-0000-0000-0000-000000000001'}});print(json.dumps(p))")
 set +e; printf '%s\n' "$line" | docker run "${run_args[@]}" "$image"; code=$?; set -e

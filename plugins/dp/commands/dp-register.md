@@ -5,7 +5,7 @@ description: "Register a data package on a Data Platform (the local dev stack or
 ## Prerequisites
 - If not read this session: `${CLAUDE_PLUGIN_ROOT}/commands/mind-sets/dp.md`
 - `/dp:dp-validate` ended with `RESULT: PASSED` on the commit you will register.
-- On failure: `${CLAUDE_PLUGIN_ROOT}/references/troubleshooting.md`; for upgrades: `${CLAUDE_PLUGIN_ROOT}/references/versioning.md`.
+- On failure: `${CLAUDE_PLUGIN_ROOT}/support/dp/references/troubleshooting.md`; for upgrades: `${CLAUDE_PLUGIN_ROOT}/support/dp/references/versioning.md`.
 
 ## What the Host needs
 - The package in a GitHub repo `https://github.com/<org>/dp-<name>`, with `<org>` on the Host's allow list
@@ -93,7 +93,7 @@ Show the user the plan and get their yes before you confirm: confirming changes 
 | manifest: `UpgradeRequiresPlan` | The package is registered: a new version goes through the upgrade plan (step 4). |
 | checkout: `No folder '<folder>' with a dataplatform.json` | `local:<folder>` is not a folder of `DP_PACKAGES_DIR` with a `dataplatform.json`. |
 | checkout: `Local package sources are not enabled` | `local:` works only on the dev stack (Development). Push and register the git URL. |
-| tools: `ToolNotServable` | The Gateway would not serve that Tool (name, reserved parameter, keyset order, pagination, duplicate MCP name). The message names the rule; `dp-validate` shows it too. |
+| tools: `ToolNotServable` | The Gateway would not serve that Tool (name, reserved parameter, keyset order, pagination, duplicate MCP name). The message names the rule; `/dp:dp-validate` shows it too. |
 | classes: build failed / clone failed | The class `Dockerfile` or `Dockerfile.test` fails, or the repo is private without a token. |
 | contractTest: class not configured | Dev stack without `DP_CONTRACT_TEST_GIT_URL` / `_REF`: ask the platform team for them. |
 | ui: `UiRequiresAdmin` | Register as a user with role `admin`. |

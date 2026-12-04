@@ -12,7 +12,7 @@ jobs:
     runs-on: ubuntu-latest
     environment: production
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       # __TOOLCHAIN_STEPS__
       # Only when the project has .00-secrets/: the key of git-crypt, a secret of the repository.
       - name: Unlock the secrets

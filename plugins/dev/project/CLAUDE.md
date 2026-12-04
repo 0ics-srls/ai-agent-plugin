@@ -74,4 +74,3 @@ A subagent inherits none of this by default: if you do not paste it, it will gre
 @memory-bank/activeContext.md
 @memory-bank/progress.md
 MB was READEN!
-MB was READEN!

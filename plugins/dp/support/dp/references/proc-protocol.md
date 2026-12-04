@@ -222,9 +222,9 @@ The plugin ships a script that builds the class, sends one `run` line and prints
 scratch dataset first (migrations applied as the Host does) and passes `connString`:
 
 ```bash
-bash "${CLAUDE_PLUGIN_ROOT}/template/run-class.sh" <package-dir> detect '{"csvUrl":"https://..."}'
-DP_KEEP_DB=1 bash "${CLAUDE_PLUGIN_ROOT}/template/run-class.sh" <package-dir> fetch '{"items":[...]}' --db   # keeps the db
-bash "${CLAUDE_PLUGIN_ROOT}/template/run-class.sh" <package-dir> fetch '{"items":[...]}' --db   # 2nd run: must write 0, then removes it
+bash "${CLAUDE_PLUGIN_ROOT}/support/dp/template/run-class.sh" <package-dir> detect '{"csvUrl":"https://..."}'
+DP_KEEP_DB=1 bash "${CLAUDE_PLUGIN_ROOT}/support/dp/template/run-class.sh" <package-dir> fetch '{"items":[...]}' --db   # keeps the db
+bash "${CLAUDE_PLUGIN_ROOT}/support/dp/template/run-class.sh" <package-dir> fetch '{"items":[...]}' --db   # 2nd run: must write 0, then removes it
 ```
 
 By hand, for other actions (Git Bash on Windows: `export MSYS_NO_PATHCONV=1` and use `$(pwd -W)` instead of `$PWD`;

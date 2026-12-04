@@ -39,8 +39,9 @@ Ask with AskUserQuestion, one question each, only for what is missing:
   project to create it runs during step 15, before code navigation is detected, with the language the
   user gives.
 
-- **CI/CD** (no `@production-branch` yet, a remote `origin`): a `production` branch, a pull request to it that runs the
-  final gate, a deploy when it is merged? Yes → `/dev:j-ci-setup` runs after step 12, once `@gate-final` exists; on a project to
+- **CI/CD** (no `@production-branch` yet, a remote `origin`): a `production` branch, a pull request to it
+  that runs the release checks — the build and the functional tests —, a deploy when it is merged? Yes → `/dev:j-ci-setup` runs after step 12, once
+  the test levels exist; on a project to
   create it runs after the first plan, and step 17 names it.
 
 What the user declines is named in the report.
@@ -287,8 +288,9 @@ each such language's `${CLAUDE_PLUGIN_ROOT}/lint-rules/<language>/ast-grep/` →
 ### 8. Test levels
 The keys of `## Tests — by level` in step 11, in the forms the language's overlay gives
 (`overlays/<language>/tddab.md` §1) on the solution or the package the scan found (`language.md` §7). `@test-e2e` is the end-to-end run where the project has one — it starts by itself what it needs,
-the backend and its storage, so `/dev:j-close`, `/dev:j-deploy` and the pipeline run it as it is — `@bench` the run of
-a benchmarks project where there is one; otherwise `none`. `@gate-final` writes out, in order, each
+the backend and its storage, so `/dev:j-close`, `/dev:j-deploy` and the pipeline run it as it is — `@bench` the runs that measure
+rather than prove a function (`testing-principles.md` 6.4) — benchmarks, robustness, repeated runs — where the project has them;
+otherwise `none`. `@gate-final` writes out, in order, each
 component's lint, `@lint-astgrep`, `@test-slow`, each frontend's build, `@test-e2e` and `@bench`,
 leaving out the ones that are `none` — **joined with `&&`, never with `;`**: the gate stops at the
 first command that fails.
@@ -404,7 +406,7 @@ the scan or the answers, the unknown ones left out.
 @test-fast: {the unit tests of every component, in seconds}
 @test-slow: {everything, integration included}
 @test-e2e: {the command, which starts what the run needs | none}
-@bench: {command | none}
+@bench: {the runs that measure — performance, robustness, repetitions | none}
 @gate-final: {the final gate's commands, in order}
 
 ## Run

@@ -1,22 +1,10 @@
 {
   "name": "dp",
-  "version": "2.32.3",
+  "version": "2.32.5",
   "description": "Data packages for the Data Platform (dp-*): scaffold, change, validate locally with the Host's own checks, register; with a local Data Platform in docker.",
   "license": "MPL-2.0",
   "repository": "https://github.com/0ics-srls/ai-agent-plugin",
   "homepage": "https://github.com/0ics-srls/ai-agent-plugin#readme",
-  "keywords": [
-    "data-platform",
-    "data-package",
-    "etl",
-    "pipeline",
-    "mcp",
-    "postgres",
-    "docker"
-  ],
-  "author": {
-    "name": "0ics srl",
-    "email": "mail@0ics.it",
-    "url": "https://github.com/0ics-srls"
-  }
+  "keywords": ["data-platform", "data-package", "etl", "pipeline", "mcp", "postgres", "docker"],
+  "author": { "name": "0ics srl", "email": "mail@0ics.it", "url": "https://github.com/0ics-srls" }
 }

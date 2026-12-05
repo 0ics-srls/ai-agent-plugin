@@ -49,7 +49,7 @@ Plan type (tddab or step) is auto-detected from blocks: all "- action:" → step
 
 ## Code rules — the rules this plan's code must obey, each with its source (file, section), transcribed from the mindsets j-settings.md names in @mindsets-branches and @mindsets-overlay, and from principles.md, code-principles.md, testing-principles.md
 
-## Commands — the commands the blocks and the FINAL REVIEW run, written out: the gates and `@test-fast`, not `@gate-final`, which is `/dev:j-close`'s
+## Commands — from the repository root: the commands the blocks and the FINAL REVIEW run, written out: the gates and `@test-fast`, not `@gate-final`, which is `/dev:j-close`'s, and the start and stop of each service a criterion needs
 </mission>
 
 <block id="01-short-name">
@@ -114,6 +114,8 @@ Same as TDDAB — each block must be understandable with ZERO context:
 - Include exact commands to run
 - Never reference "previous discussion"
 - `<mission>` must contain the test/verification command
+- `<mission>` holds only what stays true for the whole execution, as `tddab-planner.md` Rule 1 says: what
+  a block changes is described in that block's intro
 
 ### 2. Action Clarity
 Each `- action:` line must be a concrete, executable instruction:
@@ -265,6 +267,11 @@ into the mission, each with its source, the rules that code must obey:
 A migration that moves a type carries the rules of what it moves; a removal that writes no code
 says so in one line. The mission is the only shared text the executor of a block reads, so the rules are
 the ones written there.
+
+The mission's `## Code rules` begins with the line of 0 errors and 0 warnings of `tddab-planner.md`
+("Code rules — in the mission"), transcribed — not the RED one: a Step plan has no RED. Its
+`## Commands` carries the root line and the service line of `tddab-planner.md` ("The commands, by
+level"), transcribed.
 
 ---
 

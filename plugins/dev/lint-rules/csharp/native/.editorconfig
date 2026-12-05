@@ -151,6 +151,11 @@ dotnet_diagnostic.CA1508.severity = warning
 [**/Migrations/*.cs]
 generated_code = true
 
+# The other files a generator writes (lint-rules/manifest.yaml, generated): source generators,
+# designers, Reqnroll/SpecFlow's feature code-behind. The analyzers do not read them.
+[{**/*.Designer.cs,**/*.g.cs,**/*.g.i.cs,**/*.generated.cs,**/*.feature.cs}]
+generated_code = true
+
 # In the test projects and in the shared test support (*.Testing) the objects a test makes live as long
 # as the test: the two rules about releasing them are off there.
 [{**/*.Tests/**.cs,**/*.Test/**.cs,**/*.Testing/**.cs}]

@@ -6,7 +6,7 @@
 set -uo pipefail
 
 MANIFEST="${1:-.claude/lint-rules/manifest.yaml}"
-REQUIRED_KEYS=(native_lint ast_grep config_files)
+REQUIRED_KEYS=(native_lint ast_grep generated config_files)
 # The languages are the ones the manifest declares; each must have its pack beside the manifest.
 mapfile -t LANGS < <(awk '/^languages:/ { inl=1; next } inl && /^  [a-z]+:$/ { sub(/:$/, ""); sub(/^  /, ""); print }' "${1:-.claude/lint-rules/manifest.yaml}")
 

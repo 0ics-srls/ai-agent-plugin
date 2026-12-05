@@ -18,8 +18,8 @@ and drives it: it takes a task, does it, reports the outcome.
 ### 1. The plan
 - The path the user gave; otherwise the plan path in the Memory Bank's `activeContext.md`; otherwise
   ask with AskUserQuestion and wait.
-- **The plan file is not read here, and no plan file is searched for.** Each task points at the part
-  of the plan its phase needs; reading the whole plan beside it invites working ahead of it.
+- **The plan file is not read as a whole here, and no plan file is searched for.** Each task points at
+  the part of the plan its phase needs; reading the whole plan beside it invites working ahead of it.
 - `mcp__cvm__parsePlan` with `filePath`, the path. Invalid → show the errors and STOP.
 - **Then the progress that is there, before the planexecutor starts.** `.cvm/uplan-progress.json` is
   the list of the block ids the planexecutor completed, and it skips a block whose id is there,
@@ -46,6 +46,11 @@ mcp__cvm__start    → programId: "planexecutor", executionId: "run-<timestamp>"
 its reply, then the next `getTask` — until it answers "Execution completed". What each task does is
 in the task and in the plan. Every CVM call is made by the main conversation, one per turn: two in the
 same turn put the phases out of step.
+
+**The lines a task cites are read, always.** A task that points at lines of the plan file — `See
+<plan> lines X-Y` — is done only after those lines are read, all of them: they hold the block's
+reference code, its decisions and its Protocol D line, which the task's own text does not carry.
+Nothing else of the plan is read.
 
 **The FINAL REVIEW is not the final gate.** The planexecutor's last task asks for "a final full test
 suite": what it runs is the mission's `## Commands` — each component's gate and `@test-fast` — once.

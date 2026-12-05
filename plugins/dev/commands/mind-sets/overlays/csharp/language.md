@@ -216,7 +216,7 @@ How the principles and the code principles are written in C# 14 on .NET 10.
 - **What /dev:j-setup asks on an existing project**: tests on xUnit v2 — `xunit` among the
   `PackageReference`s, not `xunit.v3` — → ask with AskUserQuestion, once: migrate the tests to xUnit v3,
   or stay on v2? It is the owner's decision, and staying is a full answer. *Stay*: the gate turns the
-  v3 rule off — `@lint-astgrep: ast-grep scan --globs '!externals/**' --off=no-xunit-abstractions` —
+  v3 rule off — `@lint-astgrep` carries `--off=no-xunit-abstractions` —
   the test levels are the commands the project already runs, on VSTest, each ending with
   `-- xUnit.StopOnFail=true` (`tddab.md` §1), and `global.json` gets no
   `test` key; `testing.md` §1 says how its tests are written. *Migrate*: nothing changes here — the
@@ -225,8 +225,7 @@ How the principles and the code principles are written in C# 14 on .NET 10.
   NSubstitute — (`testing.md` §1).
 - **The lint gate**: the manifest's `native_lint`, `App` the solution's name; its configuration files go
   to the folder of the solution, the pack's `externals/` files to `externals/` (§5).
-- **A command-line tool**: `@lint-astgrep` carries `--off=no-console-writeline` —
-  `ast-grep scan --globs '!externals/**' --off=no-console-writeline`.
+- **A command-line tool**: `@lint-astgrep` carries `--off=no-console-writeline`.
 - **Closed classes allowed** (`@closed-classes`): `@lint-astgrep` carries `--off=no-sealed-class`.
 - **Vendored** (`@vendored-globs`): `bin/`, `obj/`, `artifacts/`.
 - **The test levels**: the keys of `tddab.md` §1 — `@test-fast` on the solution filter of the unit

@@ -100,8 +100,7 @@ the mapper of each form, and the hand practice it replaces:
   whether it keeps data on the device.
 - **The lint gate**: the manifest's `native_lint`, run from the folder of `Package.swift`; the pack
   has no configuration file to copy.
-- **A command-line tool**: `@lint-astgrep` carries `--off=swift-no-console-output` —
-  `ast-grep scan --globs '!externals/**' --off=swift-no-console-output`.
+- **A command-line tool**: `@lint-astgrep` carries `--off=swift-no-console-output`.
 - **Closed classes allowed** (`@closed-classes`): `@lint-astgrep` carries `--off=swift-no-final-class`.
 - **Vendored** (`@vendored-globs`): `.build/`, `DerivedData/`, `*.xcodeproj/xcuserdata/`.
 - **The test levels**: the keys of `tddab.md` §1.

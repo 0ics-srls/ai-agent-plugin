@@ -35,6 +35,25 @@ scan_count() { # scan_count <config> <file> -> finding count.
   printf '%s' "$out" | python3 -c "import sys,json; print(len(json.load(sys.stdin)))" 2>/dev/null || echo 0
 }
 
+# the globs of what a generator writes, for a language, from the manifest (one per line)
+generated_globs() { # generated_globs <language>
+  python3 - "$LR/manifest.yaml" "$1" <<'PY'
+import ast, re, sys
+text, lang = open(sys.argv[1], encoding="utf-8").read(), sys.argv[2]
+block = re.search(rf"^  {re.escape(lang)}:\n((?:    .*\n|\s*\n)*)", text, re.M)
+line = re.search(r"^    generated: (\[.*\])\s*$", block.group(1), re.M) if block else None
+for glob in (ast.literal_eval(line.group(1)) if line else []):
+    print(glob)
+PY
+}
+
+# count findings for a folder, walked by ast-grep, with the options given
+scan_dir() { # scan_dir <config> <folder> [options...] -> finding count
+  local cfg="$1" dir="$2" out; shift 2
+  out="$(ast-grep scan -c "$cfg" "$@" "$dir" --json=compact 2>/dev/null)"
+  printf '%s' "$out" | python3 -c "import sys,json; print(len(json.load(sys.stdin)))" 2>/dev/null || echo 0
+}
+
 fail=0
 packs=0
 for dir in "$LR"/*/; do
@@ -68,6 +87,20 @@ for dir in "$LR"/*/; do
         echo "[FAIL] $name valid/$(basename "$f") has $n finding(s)"; fail=1
       fi
     done < <(find "$pack/tests/valid" -name '.*' -prune -o -type f -print 2>/dev/null)
+  fi
+
+  # Generated code: what the manifest says a generator writes is flagged by the rules, and left out by
+  # the gate's globs — proved on a folder, since a glob does not hold for a file named by its path.
+  if [ -d "$pack/tests/generated" ]; then
+    globs=()
+    while IFS= read -r g; do globs+=(--globs "!$g"); done < <(generated_globs "$name")
+    n_without="$(scan_dir "$cfg" "$pack/tests/generated")"
+    n_with="$(scan_dir "$cfg" "$pack/tests/generated" "${globs[@]}")"
+    if [ "${n_without:-0}" -ge 1 ] && [ "${n_with:-1}" -eq 0 ] 2>/dev/null; then
+      echo "[ok]   $name generated/: $n_without finding(s) without the globs, none with them"
+    else
+      echo "[FAIL] $name generated/: $n_without without the globs, $n_with with them"; fail=1
+    fi
   fi
 
   rm -f "$cfg"

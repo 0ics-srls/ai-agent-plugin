@@ -98,8 +98,7 @@ the mapper of each form, and the hand practice it replaces:
   extension; the test framework — GoogleTest with GoogleMock, or Catch2 with trompeloeil.
 - **The lint gate**: the manifest's `native_lint`, run from the folder of `CMakeLists.txt`; the pack's
   `.clang-tidy`, `CMakePresets.json` and `cmake/lint-gate.cmake` go to that folder.
-- **A command-line tool**: `@lint-astgrep` carries `--off=cpp-no-console-output` —
-  `ast-grep scan --globs '!externals/**' --off=cpp-no-console-output`.
+- **A command-line tool**: `@lint-astgrep` carries `--off=cpp-no-console-output`.
 - **Closed classes allowed** (`@closed-classes`): `@lint-astgrep` carries `--off=cpp-no-final-class`.
 - **Vendored** (`@vendored-globs`): `build/`.
 - **The test levels**: the keys of `tddab.md` §1.

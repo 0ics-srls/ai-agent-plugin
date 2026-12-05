@@ -4,6 +4,9 @@
 # of order, of documentation and of modernization are not here, and the gate checks no formatting: they
 # find no defect, and on code that exists they only make it be rewritten. A rule joins or leaves the
 # list by the project owner's decision, with its reason.
+# Generated code is not linted (lint-rules/manifest.yaml, generated).
+extend-exclude = ["**/*_pb2.py", "**/*_pb2_grpc.py"]
+
 [lint]
 select = [
   # Pyflakes: undefined names, wrong format strings, redefinitions, code that cannot run.

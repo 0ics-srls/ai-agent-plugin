@@ -268,8 +268,9 @@ no `@lint-<component>`, no configuration files, no `sgconfig.yml` line; the repo
 
 5. When a component has `ast_grep: true`, `ast-grep` must answer `ast-grep --version`; when it does
    not, install it with `npm i -g @ast-grep/cli` and check it again; without `npm`, Node.js is installed
-   first, as `/dev:j-mcp-setup` installs its runners. The gate `@lint-astgrep` runs it by name, without `externals/`:
-   `ast-grep scan --globs '!externals/**'`.
+   first, as `/dev:j-mcp-setup` installs its runners. The gate `@lint-astgrep` runs it by name, without `externals/`
+   and without generated code: `ast-grep scan --globs '!externals/**'` followed by one `--globs '!<glob>'` for each glob of the manifest's `generated` of every component's language —
+   for C# `--globs '!**/Migrations/**' --globs '!**/*.Designer.cs'` and so on. Generated code is not linted.
 
 6. The project's own scripts, tracked `*.sh` or `*.ps1` files (`git ls-files`), are a component of their own, with no
    overlay: the manifest's `shell` entry gives `@lint-scripts: <native_lint>`, its configuration files go to the
@@ -303,6 +304,16 @@ touched.
 The command that starts each component, `@start-<component>` in `## Run`, in the form the language's
 overlay gives (`language.md` §7): `/dev:j-debug` starts the services with it. A component nothing starts, a
 library, has `@start-<component>: none`: decided, there is none.
+
+The command that stops it, `@stop-<component>`: it stops what listens on the component's port — the
+port its start command serves, read from the project's configuration (`launchSettings.json`, the dev
+server's configuration), or asked — in the form of the machine: `fuser -k <port>/tcp` on Linux,
+`lsof -ti tcp:<port> | xargs kill` on macOS,
+`Get-NetTCPConnection -LocalPort <port> | ForEach-Object { Stop-Process -Id $_.OwningProcess }` on
+Windows. A process is never stopped by its name: `pkill -f` and `kill $(pgrep -f …)` match the shell
+that runs them, and stop it. A plan starts and stops a service a criterion needs with these two
+(`tddab-planner.md`, "The commands, by level"). A component with `@start-<component>: none` has
+`@stop-<component>: none`.
 
 What a test level's command needs in the project, when the language's §7 names it under **The test
 levels**, goes in as step 7 puts a configuration file: created when missing, merged into an existing file
@@ -390,7 +401,7 @@ the scan or the answers, the unknown ones left out.
 @backend-method: {tddab|step}
 
 ## Linting
-@lint-astgrep: ast-grep scan --globs '!externals/**'
+@lint-astgrep: ast-grep scan --globs '!externals/**' {--globs '!<glob>' for each generated glob of the project's languages}
 @closed-classes: {none | allowed — <where and why>}
 @lint-backend: {command}
 @lint-frontend: {command}
@@ -411,7 +422,9 @@ the scan or the answers, the unknown ones left out.
 
 ## Run
 @start-backend: {the command that starts it | none}
+@stop-backend: {the command that stops what listens on its port | none}
 @start-frontend: {the command that starts it | none}
+@stop-frontend: {the command that stops what listens on its port | none}
 
 ## Deploy
 @deploy-script: {path|none}
@@ -508,13 +521,15 @@ Repairs, made silently:
   from step 5, shown to the user before writing.
 - Keys that no file of the set reads (`@tddab-file`, `@frontend-method`, `@chromedevtools`,
   `@mindsets-dir`, the ports, the database keys…) → listed, and removed on confirmation.
-- `@start-<component>` missing → from step 8.
+- `@start-<component>` or `@stop-<component>` missing → from step 8.
 - `@code-nav-local` / `@code-nav-external` / `@own-code-roots` / `@vendored-globs` missing →
   detected as in step 9.
 - Settings written as base settings (header from step 16) on a project that now has build files →
   completed as an EXISTING PROJECT: steps 3-9, the questions of step 10, the confirmation of step 11
   and the commit of step 12, the base settings already there kept.
 - `## Linting` missing or partial → the missing keys only, from step 7.
+- `@lint-astgrep` without a `--globs '!<glob>'` for a `generated` glob of the project's languages → the missing ones are
+  shown and, on confirmation, added: generated code is not linted.
 - Any other key of step 11 that the project's components call for, missing (a frontend key only when
   there is a frontend) → found with the step that writes it (3-9); what the scan cannot establish is
   asked as in step 10.

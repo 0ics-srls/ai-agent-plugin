@@ -95,8 +95,7 @@ the mapper of each form, and the hand practice it replaces:
   talks to.
 - **The lint gate**: the manifest's `native_lint`, run from the folder of the root `pom.xml`; §5 says where the
   pack's files go.
-- **A command-line tool**: `@lint-astgrep` carries `--off=no-system-out-println` —
-  `ast-grep scan --globs '!externals/**' --off=no-system-out-println`.
+- **A command-line tool**: `@lint-astgrep` carries `--off=no-system-out-println`.
 - **Closed classes allowed** (`@closed-classes`): `@lint-astgrep` carries `--off=no-final-class`.
 - **Vendored** (`@vendored-globs`): `target/`.
 - **The test levels**: the keys of `tddab.md` §1.

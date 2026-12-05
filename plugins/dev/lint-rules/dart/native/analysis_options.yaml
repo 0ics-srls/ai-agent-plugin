@@ -30,6 +30,10 @@
 # formatting: they find no defect, and on code that exists they only make it be rewritten. A lint joins
 # or leaves the list by the project owner's decision, with its reason.
 analyzer:
+  # Generated code is not analyzed (lint-rules/manifest.yaml, generated).
+  exclude:
+    - "**/*.g.dart"
+    - "**/*.freezed.dart"
   language:
     strict-casts: true
     strict-inference: true

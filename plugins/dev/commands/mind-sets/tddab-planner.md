@@ -40,11 +40,23 @@ the block's names, and global commands a plan copies as they are. Their form in 
 | a block's intro, `Focused run:` | the tests the block writes — RED, GREEN and FIX run them | `@test-focused-<component>`, filled with the block's test project or file and its tests |
 | a block's success | the gate of each component the block touches, the block's test projects, the fast regression | `@lint-<component>`, `@lint-astgrep`, `@test-block-<component>` filled, `@test-fast` |
 | the mission's `## Commands` | the same gates and `@test-fast`, once: what the FINAL REVIEW runs | `@lint-*`, `@test-fast` |
+| the mission's `## Commands`, when a criterion needs a running service | its start, in the background, and its stop | `@start-<component>`, `@stop-<component>` |
 
 **`@gate-final` is not in a plan.** The final gate — the slow tests, the end-to-end run, the builds,
 the audit — takes minutes, and it judges a work that is finished: `/dev:j-close` runs it, once. A block,
 and the FINAL REVIEW that closes an execution, run the fast commands above and nothing wider; a
 feature built in steps (`/dev:j-step`) is executed once per step, and would pay the whole gate at each.
+
+**Every command runs from the repository root**, and the mission's `## Commands` says so in this line,
+transcribed: «Every command runs from the repository root; one that needs another folder runs in a
+subshell — `(cd web && npm test)` — so the next one still starts from the root.» The executor's shell
+keeps the folder of its last `cd`, and the plan's commands are written from the root.
+
+**A service a criterion needs** — an API a request is sent to, a page the browser opens — is started
+and stopped with the commands of `j-settings.md`, and the mission's `## Commands` writes them out in this
+line: «`<@start-<component>, written out>` starts it in the background; `<@stop-<component>, written
+out>` stops it once the criterion is checked. A process is never stopped by its name.» A plan whose
+criteria need no service says so in one line.
 
 Every block's success ends with these three lines, each command written out in the form the
 language's overlay gives (`overlays/<language>/tddab.md` §1):
@@ -92,14 +104,15 @@ Keep markdown readable — tags mark boundaries, not replace content.
 [Full project context — architecture, tech stack, patterns, conventions,
 file structure, testing approach, build commands. Must contain enough
 information that ANY block can be executed on a completely clean context
-without prior knowledge. Think of it as the briefing document for a
-developer who just walked into the project.]
+without prior knowledge. What it says stays true for the whole execution: the state of a file a
+block changes is in that block's intro. Think of it as the briefing document for a developer who just
+walked into the project.]
 
 ## Design principles — KISS, DRY and SOLID, one line each, transcribed from code-principles.md §1 and principles.md 2.1, 3.2
 
 ## Code rules — the rules this plan's code must obey, each with its source (file, section), transcribed from the mindsets j-settings.md names in @mindsets-branches and @mindsets-overlay, and from principles.md, code-principles.md, testing-principles.md
 
-## Commands — each component's gate and `@test-fast` from j-settings.md, written out; the FINAL REVIEW runs these, not `@gate-final`
+## Commands — from the repository root: each component's gate and `@test-fast` from j-settings.md, written out, and the start and stop of each service a criterion needs; the FINAL REVIEW runs these, not `@gate-final`
 </mission>
 
 <block id="01-short-name">
@@ -112,9 +125,9 @@ Focused run: [`@test-focused-<component>`, filled with this block's test project
 </intro>
 
 <red>
-- test: [first test that must fail then pass]
-- test: [second test]
-- test: [third test]
+- test: [a behaviour] — fails now: [why, on the code as the blocks before leave it]
+- test: [another behaviour] — fails now: [why]
+- test: [another behaviour] — fails now: [why]
 </red>
 
 ### Implementation
@@ -156,7 +169,12 @@ carry.
 2. `<block id="">` — id format: `NN-kebab-case`, NN from `01` in every plan, in the order of the blocks, and unique across
    ALL the files of the plan. A plan does not go on from the numbers of the one before it
 3. `<intro>` — MUST be self-sufficient (executable with zero prior context)
-4. `<red>` — each line starts with `- test:`, describes ONE testable behavior. Must cover ALL cases: happy path, edge cases, error conditions, boundaries. No arbitrary limits on count.
+4. `<red>` — each line starts with `- test:`, describes ONE testable behavior, and ends with
+   `— fails now: <why>`: what in the code, as the blocks before leave it, makes it fail — a symbol that
+   does not exist yet, a value the code does not return yet, a sentence a page does not hold yet. A test
+   whose reason cannot be written passes already: its data change (a date, an id, an input) until the
+   reason holds. Must cover ALL cases: happy path, edge cases, error conditions, boundaries. No
+   arbitrary limits on count.
 5. `<success>` — checklist of verifiable outcomes (`- [ ]` format), ALL must pass: the block's own
    outcomes, then the Gate, Block tests and Regression lines with their commands written out ("The
    commands, by level"). `/dev:j-review-plan` flags a block whose success leaves them out or names a key
@@ -202,6 +220,10 @@ carry.
 - Never reference "previous discussion" or "as we decided"
 - Never use "..." to skip DECISIONS — but acceptable for standard boilerplate
 - `<mission>` must contain enough project context that ANY block works on clean context
+- The `<mission>` holds what stays true for the whole execution: the goal, the decisions, the rules,
+  the commands, and the code no block changes. What a block changes — a file's content, its lines, a
+  symbol's shape — is described in the intro of the block that needs it, as the blocks before leave it:
+  a mission that describes it is wrong from the block that changes it on
 
 **Why:** the RED task of a block carries the mission and the block's part, the phases after it the block's part, and nothing a block says reaches another block's task. The `<mission>` is the only shared briefing — it must cover architecture, stack, patterns, commands. Compiling and verifying happen while the task is being executed, not while the plan is being written.
 
@@ -225,10 +247,10 @@ The `<red>` tests define the **interface contract** for the block — they speci
 
 ```
 CORRECT: RED tests for a Service block
-- test: CreateOrder with valid items → returns Order with status Created
-- test: CreateOrder with empty items → fails with the invalid-argument error
+- test: CreateOrder with valid items → returns Order with status Created — fails now: CreateOrder does not exist
+- test: CreateOrder with empty items → fails with the invalid-argument error — fails now: CreateOrder does not exist
 - test: CreateOrder stores the order once — the in-memory repository holds it and the unit of work
-        committed once
+        committed once — fails now: CreateOrder does not exist
 
 WRONG: RED tests for the Service block that go through the endpoint
 - test: POST /api/orders returns 201
@@ -279,9 +301,9 @@ CORRECT — the inventory said: "retry with backoff → core/retry: with_retry"
   </intro>
   <red>
   - test: import_batch is wrapped by with_retry from core/retry — the test
-          imports THAT symbol and asserts the job calls it
+          imports THAT symbol and asserts the job calls it — fails now: the import job calls no retry
   - test: given the same failing sequence, the import job's delays are exactly those
-          with_retry produces — no second backoff policy
+          with_retry produces — no second backoff policy — fails now: the import job calls no retry
   </red>
 ```
 
@@ -470,6 +492,12 @@ objects inline teaches the executor the defect it is supposed to avoid. The miss
 - Test names follow the convention of the language's overlay — overlays/<language>/testing.md (the one `@mindsets-overlay` names), transcribed
 ```
 
+Every mission's `## Code rules` begins with these lines, transcribed as they are — the first one in a
+TDDAB plan, the second in every plan:
+
+- A RED test fails: it does not compile, because what it uses does not exist yet, or it runs and fails. Run it and read the result — do not work it out. A test that passes is not a RED: change its data (a date, an id, an input), never its assertions, run it again, and name it in the answer. Nothing is written to make a RED compile: no stand-in type, no local interface, no cast, no edit of generated code — testing-principles.md 1.1, 2.1
+- The plan ends with 0 errors and 0 warnings. Nothing is pre-existing: what is problematic is declared in this mission; any other failure met during the execution — a test, a warning, the environment — is fixed in FIX with Protocol D — principles.md 6.1
+
 The rules are chosen for what the blocks write — a plan with no tests carries no test rules, a
 plan that adds an endpoint carries the error and validation rules — and they are transcribed, not
 named: the mission is the only shared text the executor of a block reads, and a rule that is only pointed
@@ -484,7 +512,8 @@ For each block, verify:
 - [ ] Has `<intro>` with full context
 - [ ] Has `<red>` with testable behaviors
 - [ ] Has `<success>` with its outcomes, then the Gate, Block tests and Regression lines with the commands written out
-- [ ] Tests are written first and will fail
+- [ ] Every `- test:` line ends with `— fails now:` and a reason that holds on the code as the blocks before leave it; no test depends on today's date (testing-principles.md 4.4)
+- [ ] The mission's `## Code rules` begins with the fixed lines; its `## Commands` has the root line and the start and stop of each service a criterion needs; it describes nothing a block changes
 - [ ] Test objects come from builders, factories or fixtures the tests share (testing-principles.md 5.1); no arrangement copied from test to test
 - [ ] Each layer's tests run at its level: logic with doubles of its contracts, data access on the real storage, the transport through the real transport (testing-principles.md §3)
 - [ ] Implementation approach is clear (no TODOs, no unresolved decisions)
@@ -548,7 +577,7 @@ Focused run: [`@test-focused-<component>`, filled].
 </intro>
 
 <red>
-- test: [first test]
+- test: [a behaviour] — fails now: [why, on the code as the blocks before leave it]
 </red>
 
 ### Implementation

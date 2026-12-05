@@ -3,6 +3,8 @@
 # Each language declares: native_lint (layer-1 gate), ast_grep (layer-2 rules, true when the
 # language has ast-grep rules — in an ast-grep folder of its own or in _shared), and config_files
 # (native configuration templates, paths relative to this folder).
+# Each also declares generated: the globs of the files a generator writes, which the gate does not lint —
+# j-setup gives each to @lint-astgrep as --globs '!<glob>', and the native configurations say the same.
 version: 1
 languages:
   csharp:
@@ -12,6 +14,7 @@ languages:
     # through Directory.Build.props, which stops at externals/ (-warnaserror would reach the code there too).
     native_lint: "dotnet build App.slnx"
     ast_grep: true
+    generated: ["**/Migrations/**", "**/*.Designer.cs", "**/*.g.cs", "**/*.g.i.cs", "**/*.generated.cs", "**/*.feature.cs"]
     config_files:
       - csharp/native/Directory.Build.props
       - csharp/native/.editorconfig
@@ -26,6 +29,7 @@ languages:
     # ast-grep: the _shared rules (secrets, SQL built by concatenation, TODO without an issue); the rest
     # is ESLint's.
     ast_grep: true
+    generated: ["**/src/api/**"]
     config_files:
       - typescript/native/eslint.pack.js
       - typescript/native/eslint.config.js
@@ -38,6 +42,7 @@ languages:
     # ast-grep: the _shared rules (secrets, SQL built by concatenation, TODO without an issue); the rest
     # is ruff's.
     ast_grep: true
+    generated: ["**/*_pb2.py", "**/*_pb2_grpc.py"]
     config_files:
       - python/native/ruff.toml
       - python/native/mypy.ini
@@ -53,6 +58,7 @@ languages:
     native_lint: "godot --headless --import --quit && godot --headless --path . -s res://tools/gate/parse_scripts.gd && gdlint ."
     # ast-grep has no GDScript grammar: the engine's warnings and gdlint are the gate.
     ast_grep: false
+    generated: []
     config_files:
       - gdscript/native/project.godot
       - gdscript/native/gdlintrc
@@ -67,6 +73,7 @@ languages:
     # ast-grep: the console written directly (clang-tidy has no check for it), a class closed to
     # inheritance, and the _shared rules (secrets, SQL built by concatenation, TODO without an issue).
     ast_grep: true
+    generated: ["**/*.pb.cc", "**/*.pb.h"]
     config_files:
       - cpp/native/.clang-tidy
       - cpp/native/CMakePresets.json
@@ -79,6 +86,7 @@ languages:
     # ast-grep: the console written directly, and the _shared rules (secrets, SQL formatted into
     # the text, TODO without an issue).
     ast_grep: true
+    generated: ["**/*.pb.cc", "**/*.pb.h"]
     config_files:
       - c/native/.clang-tidy
       - c/native/CMakePresets.json
@@ -91,6 +99,7 @@ languages:
     # runBlocking in a test, and the _shared rules (secrets,
     # SQL built by concatenation, TODO without an issue).
     ast_grep: true
+    generated: ["**/build/generated/**"]
     config_files:
       - kotlin/native/build-logic/convention/src/main/kotlin/kmp.quality.gradle.kts
   swift:
@@ -101,6 +110,7 @@ languages:
     # ast-grep: a forced unwrap, a forced try, an implicitly unwrapped optional, the console written
     # directly (print, debugPrint, dump, NSLog), a class closed to inheritance, and the _shared rules.
     ast_grep: true
+    generated: ["**/*.generated.swift"]
     config_files: []
   rust:
     # Clippy with the lints that find a defect at error (Cargo.lints.toml lists them). No format check.
@@ -109,6 +119,7 @@ languages:
     # ast-grep: the _shared rules (secrets, SQL built by concatenation, TODO without an issue); the rest
     # is Clippy's.
     ast_grep: true
+    generated: []
     config_files:
       - rust/native/Cargo.lints.toml
       - rust/native/clippy.toml
@@ -120,6 +131,7 @@ languages:
     # ast-grep: the console, blocking on a future, JUnit's assertions, a class closed to inheritance,
     # and the _shared rules.
     ast_grep: true
+    generated: ["**/generated-sources/**"]
     config_files:
       - java/native/pom-plugins.xml
       - java/native/checkstyle.xml
@@ -131,6 +143,7 @@ languages:
     native_lint: "golangci-lint run ./..."
     # ast-grep: panic, and http.Get with no timeout, and the _shared rules.
     ast_grep: true
+    generated: ["**/*.pb.go", "**/*_gen.go", "**/zz_generated*.go"]
     config_files:
       - go/native/.golangci.yml
   php:
@@ -140,6 +153,7 @@ languages:
     # ast-grep: debug output, SQL built by interpolation, weak password hashes, a class closed to
     # inheritance, and the _shared rules.
     ast_grep: true
+    generated: []
     config_files:
       - php/native/phpstan.neon
       - php/native/phpunit.xml
@@ -149,6 +163,7 @@ languages:
     native_lint: "dart analyze"
     # ast-grep has no Dart grammar: the analyzer is the gate.
     ast_grep: false
+    generated: ["**/*.g.dart", "**/*.freezed.dart"]
     config_files:
       - dart/native/analysis_options.yaml
   perl:
@@ -157,6 +172,7 @@ languages:
     native_lint: "perlcritic lib t"
     # ast-grep has no Perl grammar: Perl::Critic is the gate.
     ast_grep: false
+    generated: []
     config_files:
       - perl/native/.perlcriticrc
   shell:
@@ -164,6 +180,7 @@ languages:
     native_lint: "git ls-files -z '*.sh' | xargs -0 -r shellcheck --severity=warning"
     # ast-grep: backticks, rm -rf on an unquoted variable, a download piped into a shell.
     ast_grep: true
+    generated: []
     config_files:
       - shell/native/.shellcheckrc
       - shell/native/PSScriptAnalyzerSettings.psd1

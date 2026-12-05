@@ -44,11 +44,20 @@ are.
   `## Shared Capabilities` (every capability more than one block uses, with its owner and its
   consumers), `## Design principles` and `## Code rules` (each rule with its source), each block's
   Protocol D line, as the planner states them.
+  The mission's `## Code rules` begins with the fixed lines of `tddab-planner.md` ("Code rules — in the
+  mission"; the RED one only in a TDDAB plan), its `## Commands` has the root line and the start and
+  stop of each service a criterion needs ("The commands, by level"), and it describes nothing a block
+  changes (Rule 1).
 - **Order**: no block uses a type, a function or a file a later block creates; the execution order at
   the end of the plan names every block with its dependencies, in the order the blocks are written,
   and the mission says nothing about the plan.
 - **Self-sufficiency**: each block executes with the mission and its own lines alone — the mission at
   its RED or EXECUTE, its lines at GREEN and FIX, its success at VERIFY; full paths; no "as discussed".
+- **The RED**, in a TDDAB plan: every `- test:` line ends with `— fails now:` and its reason, and the
+  reason holds on the code as the blocks before leave it — read there, with the tools of step 5. A test
+  that can pass on that code is an issue, with its block id: a fixed date that can fall in the week of
+  the run, data that already satisfies the test, a click on a control that is disabled. A test that
+  depends on today's date breaks `testing-principles.md` 4.4: the time is injected.
 - **Completeness**, as the planner defines it: no TODO, no open decision, no "A or B"; a `...` that
   skips boilerplate is allowed, one that skips a decision is not.
 - **Commands**, as the planner of its type asks them, each command written out and consistent with the
@@ -149,6 +158,7 @@ Fix these before executing the plan with /dev:j-cvm-exec-plan.
 ```
 PLAN REVIEW — APPROVED ✅
 ✓ Structure — ✓ Order — ✓ Self-sufficiency — ✓ Completeness
+✓ RED: every test fails now, for its stated reason
 ✓ Code cross-check: the symbols and paths it uses exist
 ✓ Reuse: no block rewrites a capability that already exists
 ✓ Organization: shared parts, owners and mechanism as approved

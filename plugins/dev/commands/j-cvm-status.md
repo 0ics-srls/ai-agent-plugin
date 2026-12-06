@@ -26,15 +26,22 @@ In the project's root folder, with `python3`, or `python` where `python3` does n
 
 ### 3. Report
 Its answer, as it is: one line that starts with `status line:` (`status` gives one per level, and the
-level Claude Code uses). When it did nothing, the line says why — another status line is already set
-in that file, and it is the user's: it is not replaced; the settings file is not valid JSON; in this
-project the set is a plugin, and the scope is `user`. Nothing is edited by hand to get around it: the
-user decides.
+level Claude Code uses). `on` over a status line that is not ours — in the same file, or at a level
+ours would hide — does not replace it: ours runs it beside itself, and the answer ends with
+`(chained: <its command>)`. When it did nothing, the line says why — the settings file is not valid
+JSON; the other status line has no command to run; `off` over a status line ours never chained; in
+this project the set is a plugin, and the scope is `user`. Nothing is edited by hand to get around it:
+the user decides.
 
 ## What to know
 - It is on by default: the set's setup turns it on for the project — where the set is a plugin,
   `/dev:j-setup` does, for the user — unless the user already has a status line, or switched it off here:
   `off` leaves `.claude/statusline.off`, and the setup respects it.
+- Another status line is never lost. `on` saves its command in `statusline-cvm.chain.json` — in
+  `.claude/` for `project`, in `~/.claude/` for `user` — and ours runs it at every refresh, with the
+  same session on its input, in a process of its own. What it prints within 0.3 s is shown above ours;
+  one that prints nothing (Orca's), is slow or fails leaves ours alone.
+  `off` puts back the status line ours replaced, as it was, and deletes the file.
 - The line changes as soon as the settings are saved; no restart.
 - `project` writes the path of the project on this machine: the same folder opened from another
   system (Windows and WSL) needs `on` there too, or `user`.

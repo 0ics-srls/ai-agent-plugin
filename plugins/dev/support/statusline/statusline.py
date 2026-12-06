@@ -1,12 +1,16 @@
 #!/usr/bin/env python3
 """Claude Code status line: the git branch, the model, and the CVM's progress while a plan runs.
 
-Claude Code starts this script with the session as JSON on stdin and shows the one line it prints.
+Claude Code starts this script with the session as JSON on stdin and shows the lines it prints.
 While the CVM planexecutor executes a plan of the project, the line has a bar: the completed blocks,
 the current block N/M with its id, and the phase the planexecutor's log says — for a TDDAB plan and
 for a Step plan. With no execution, or a completed one, the branch and the model alone.
+With `--chain <file>`, it first runs the status line the chain file names, with the same stdin, and
+shows what that one prints within CHAIN_WAIT above its own line.
 
 The files of `.cvm/` are the CVM's: each is read once, by a reader that maps it into the types below.
+The chain file — the status line ours runs beside it, written by `install.py` — has its type and its
+reader here, because this file is copied alone for the user.
 Standard library only, Python 3.9 and later. It exits 0 on every path: a status line that fails
 blanks the terminal's line.
 """
@@ -22,6 +26,7 @@ from enum import Enum
 from pathlib import Path
 
 BAR_WIDTH = 14
+CHAIN_WAIT = 0.3  # seconds the chained command's lines are waited for, as Starship's command_timeout
 ERROR_WIDTH = 60
 PLANEXECUTOR = "planexecutor"
 RESET = "\033[0m"
@@ -219,6 +224,34 @@ def read_branch(project: Path) -> str:
     return git.stdout.strip()
 
 
+@dataclass(frozen=True)
+class Chain:
+    """The status line ours runs beside it: the file `install.py on` writes and `--chain` names."""
+
+    command: str  # run as Claude Code runs a status line
+    restore: object | None  # the `statusLine` value ours replaced in the same file, put back by `off`
+
+
+def read_chain(path: Path) -> Chain | None:
+    """The chain a file holds; None when it is missing, unreadable, or has no command to run."""
+    tree = _load(path)
+    if not isinstance(tree, dict):
+        return None
+    command = tree.get("command")
+    if not isinstance(command, str) or not command.strip():
+        return None
+    return Chain(command=command, restore=tree.get("restore"))
+
+
+def write_chain(path: Path, chain: Chain) -> None:
+    """The chain as its file: `restore` only when there is one."""
+    tree: dict[str, object] = {"command": chain.command}
+    if chain.restore is not None:
+        tree["restore"] = chain.restore
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(tree, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
 # ------------------------------------------------------------------ the line
 
 
@@ -274,14 +307,50 @@ def render(session: Session, branch: str, execution: Execution | None, plan: Pla
     return "  ".join(parts)
 
 
+def _start(command: str) -> subprocess.Popen[bytes]:
+    """The command, started as Claude Code starts a status line, in a process of its own: Claude Code
+    cancels our script at its next update, and the command goes on to its end."""
+    if sys.platform == "win32":
+        return subprocess.Popen(
+            command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+            # Not DETACHED_PROCESS: a console program it starts would open a window at every refresh.
+            creationflags=subprocess.CREATE_NO_WINDOW | subprocess.CREATE_NEW_PROCESS_GROUP,
+        )
+    return subprocess.Popen(
+        ["/bin/sh", "-c", command], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+        stderr=subprocess.DEVNULL, start_new_session=True,
+    )
+
+
+def chained_output(chain: Chain, payload: bytes) -> str:
+    """What the chained command prints within CHAIN_WAIT, given our stdin; "" when it prints nothing in
+    time or cannot start. It is never stopped."""
+    try:
+        output, _ = _start(chain.command).communicate(payload, timeout=CHAIN_WAIT)
+    except (subprocess.TimeoutExpired, OSError):
+        return ""
+    return output.decode("utf-8", "replace").rstrip("\r\n")
+
+
+def chain_of(args: list[str]) -> Chain | None:
+    """The chain the command line names (`--chain <file>`); anything else names none."""
+    if len(args) != 2 or args[0] != "--chain":
+        return None
+    return read_chain(Path(args[1]).expanduser())
+
+
 def main() -> None:
-    # The system's encoding on Windows (cp1252) cannot write the bar, and the session is UTF-8.
-    for stream in (sys.stdin, sys.stdout):
-        if isinstance(stream, io.TextIOWrapper):
-            stream.reconfigure(encoding="utf-8")
-    session = read_session(sys.stdin.read())
+    # The system's encoding on Windows (cp1252) cannot write the bar; the session is read as bytes,
+    # passed as they are to the chained command, and decoded as UTF-8 for ours.
+    if isinstance(sys.stdout, io.TextIOWrapper):
+        sys.stdout.reconfigure(encoding="utf-8")
+    payload = sys.stdin.buffer.read()
+    chain = chain_of(sys.argv[1:])
+    theirs = chained_output(chain, payload) if chain is not None else ""
+    session = read_session(payload.decode("utf-8", "replace"))
     cvm = session.project / ".cvm"
-    print(render(session, read_branch(session.project), read_execution(cvm), read_plan(cvm)))
+    ours = render(session, read_branch(session.project), read_execution(cvm), read_plan(cvm))
+    print("\n".join(line for line in (theirs, ours) if line))
 
 
 if __name__ == "__main__":

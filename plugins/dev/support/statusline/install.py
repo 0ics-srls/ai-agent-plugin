@@ -13,10 +13,14 @@ Run in the project's root folder.
   `~/.claude/statusline-cvm.py`.
 - no scope: the project when the set is in it, the user otherwise.
 - default, for the setup: on, unless a status line is already set at any level or it was switched off
-  in this project (`.claude/statusline.off`, which `off project` leaves).
+  in this project (`.claude/statusline.off`, which `off project` leaves) — its line says that `on`
+  shows ours beside another one.
 
-A status line that is not ours is never replaced nor removed. Every answer is a line that starts with
-`status line:`. Exit: 0 done or nothing to do, 1 refused (the line says why), 2 usage.
+A status line that is not ours is never lost: `on` saves its command in the chain file
+(`.claude/statusline-cvm.chain.json`, under the project or the home) before ours takes its place, and
+ours runs it beside itself. `off` puts back what ours replaced, as it was, and deletes the chain file;
+when another tool rewrote the key meanwhile, `off` deletes the chain file alone.
+Every answer is a line that starts with `status line:`. Exit: 0 done or nothing to do, 1 refused (the line says why), 2 usage.
 Standard library only, Python 3.9 and later.
 """
 
@@ -30,6 +34,8 @@ from dataclasses import dataclass
 from enum import Enum
 from pathlib import Path
 
+from statusline import Chain, read_chain, write_chain  # the chain file's one type and reader, beside this file
+
 USAGE = "usage: install.py on|off|status [project|user]\n       install.py default"
 SAYS = "status line:"
 KEY = "statusLine"
@@ -37,6 +43,7 @@ PROJECT_SCRIPT = Path(".claude/support/statusline/statusline.py")
 USER_SCRIPT = Path(".claude/statusline-cvm.py")  # under the home
 OUR_SCRIPTS = (PROJECT_SCRIPT.as_posix().removeprefix(".claude/"), USER_SCRIPT.name)  # what our command names
 OFF_MARK = Path(".claude/statusline.off")  # `off project` leaves it: the setup's default respects it
+CHAIN_FILE = Path(".claude/statusline-cvm.chain.json")  # under the project or the home: what ours runs beside it
 EXIT_DONE, EXIT_REFUSED, EXIT_USAGE = 0, 1, 2
 
 
@@ -61,6 +68,7 @@ class Target:
     settings: Path  # the file that gets the key
     shown: str  # that file, as the answers name it
     script: Path  # the script the command runs
+    chain: Path  # the chain file the command names
     command: str  # the whole command line
 
 
@@ -71,6 +79,7 @@ class Level:
     name: str
     settings: Path
     shown: str
+    chain: Path | None  # the chain file of ours at this level; None where ours is never written
 
 
 class Refused(Exception):
@@ -85,29 +94,38 @@ def interpreter() -> str:
 def target(scope: Scope, project: Path, home: Path) -> Target:
     if scope is Scope.PROJECT:
         script = (project / PROJECT_SCRIPT).absolute()
+        chain = (project / CHAIN_FILE).absolute()
         return Target(
             scope=scope,
             settings=project / ".claude" / "settings.local.json",
             shown=".claude/settings.local.json",
             script=script,
-            command=f'{interpreter()} "{script.as_posix()}"',
+            chain=chain,
+            command=f'{interpreter()} "{script.as_posix()}" --chain "{chain.as_posix()}"',
         )
     return Target(
         scope=scope,
         settings=home / ".claude" / "settings.json",
         shown="~/.claude/settings.json",
         script=home / USER_SCRIPT,
-        command=f"{interpreter()} ~/{USER_SCRIPT.as_posix()}",
+        chain=home / CHAIN_FILE,
+        command=f"{interpreter()} ~/{USER_SCRIPT.as_posix()} --chain ~/{CHAIN_FILE.as_posix()}",
     )
 
 
 def levels(project: Path, home: Path) -> tuple[Level, ...]:
     """The three files that can hold a status line, in the order Claude Code prefers them."""
     return (
-        Level("local", project / ".claude" / "settings.local.json", ".claude/settings.local.json"),
-        Level("project", project / ".claude" / "settings.json", ".claude/settings.json"),
-        Level("user", home / ".claude" / "settings.json", "~/.claude/settings.json"),
+        Level("local", project / ".claude" / "settings.local.json", ".claude/settings.local.json", project / CHAIN_FILE),
+        Level("project", project / ".claude" / "settings.json", ".claude/settings.json", None),
+        Level("user", home / ".claude" / "settings.json", "~/.claude/settings.json", home / CHAIN_FILE),
     )
+
+
+def levels_down_from(scope: Scope, project: Path, home: Path) -> tuple[Level, ...]:
+    """The levels a status line of this scope covers: its own and those under it."""
+    every = levels(project, home)
+    return every if scope is Scope.PROJECT else every[-1:]
 
 
 def default_scope(project: Path) -> Scope:
@@ -127,13 +145,18 @@ def read_settings(path: Path, shown: str) -> dict[str, object]:
     return tree
 
 
+def command_in(settings: dict[str, object]) -> str:
+    """The command of the status line the settings hold; "" when there is none or it is not text."""
+    status_line = settings.get(KEY)
+    command = status_line.get("command") if isinstance(status_line, dict) else None
+    return command if isinstance(command, str) else ""
+
+
 def owner_of(settings: dict[str, object]) -> Owner:
-    """Whose status line the settings hold: the one function that looks inside the key."""
+    """Whose status line the settings hold; with command_in, the only functions that look inside the key."""
     if KEY not in settings:
         return Owner.NONE
-    status_line = settings[KEY]
-    command = status_line.get("command") if isinstance(status_line, dict) else None
-    if isinstance(command, str) and any(script in command for script in OUR_SCRIPTS):
+    if any(script in command_in(settings) for script in OUR_SCRIPTS):
         return Owner.OURS
     return Owner.OTHER
 
@@ -143,40 +166,81 @@ def write_settings(path: Path, settings: dict[str, object]) -> None:
     path.write_text(json.dumps(settings, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
-def turn_on(where: Target, project: Path) -> str:
+def chained_for(where: Target, project: Path, home: Path) -> Chain | None:
+    """What ours runs beside it: the status line Claude Code would use without ours — the first one from
+    the target's level down. Ours found on the way passes on its own chain."""
+    for level in levels_down_from(where.scope, project, home):
+        settings = read_settings(level.settings, level.shown)
+        owner = owner_of(settings)
+        if owner is Owner.OTHER:
+            command = command_in(settings)
+            if not command.strip():
+                raise Refused(f"kept — {level.shown} has a status line with no command to run beside ours")
+            return Chain(command=command, restore=settings[KEY] if level.settings == where.settings else None)
+        chain = read_chain(level.chain) if owner is Owner.OURS and level.chain is not None else None
+        if chain is not None:
+            return chain if level.settings == where.settings else Chain(command=chain.command, restore=None)
+    return None
+
+
+def turn_on(where: Target, project: Path, home: Path) -> str:
     settings = read_settings(where.settings, where.shown)
-    if owner_of(settings) is Owner.OTHER:
-        raise Refused(f"kept — {where.shown} has another status line, and it is not replaced")
     if where.scope is Scope.PROJECT and not where.script.is_file():
         raise Refused(
             f"not turned on — {PROJECT_SCRIPT.as_posix()} is not in this project (the set is a plugin): use: on user"
         )
+    chain = chained_for(where, project, home)
     if where.scope is Scope.USER:
         where.script.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(Path(__file__).resolve().parent / PROJECT_SCRIPT.name, where.script)
     else:
         (project / OFF_MARK).unlink(missing_ok=True)
+    # The other status line is saved before ours takes its place: it is never lost.
+    if chain is None:
+        where.chain.unlink(missing_ok=True)
+    else:
+        write_chain(where.chain, chain)
     wanted: dict[str, object] = {"type": "command", "command": where.command, "padding": 0}
     if settings.get(KEY) != wanted:
         settings[KEY] = wanted
         write_settings(where.settings, settings)
-    return f"on ({where.scope.value}) — {where.shown}"
+    said = f"on ({where.scope.value}) — {where.shown}"
+    return said if chain is None else f"{said} (chained: {chain.command})"
 
 
 def turn_off(where: Target, project: Path) -> str:
     settings = read_settings(where.settings, where.shown)
     owner = owner_of(settings)
-    if owner is Owner.OTHER:
+    if owner is Owner.OTHER and not where.chain.exists():
         raise Refused(f"kept — {where.shown} has another status line, and it is not removed")
+    said = f"off ({where.scope.value})"
     if owner is Owner.OURS:
-        del settings[KEY]
+        chain = read_chain(where.chain)
+        if chain is not None and chain.restore is not None:
+            settings[KEY] = chain.restore
+            said = f"{said} — {where.shown} has back the status line ours replaced"
+        else:
+            del settings[KEY]
         write_settings(where.settings, settings)
+    elif owner is Owner.OTHER:
+        said = f"{said} — {where.shown} has another status line, kept; the chain an earlier on left is removed"
+    where.chain.unlink(missing_ok=True)
     if where.scope is Scope.USER:
         where.script.unlink(missing_ok=True)
     else:
         (project / OFF_MARK).parent.mkdir(parents=True, exist_ok=True)
         (project / OFF_MARK).write_text("", encoding="utf-8")
-    return f"off ({where.scope.value})"
+    return said
+
+
+def chain_note(level: Level, owner: Owner) -> str:
+    """What `status` adds about a level's chain file: the command ours runs, or a file left over."""
+    if level.chain is None or not level.chain.exists():
+        return ""
+    if owner is not Owner.OURS:
+        return f"; {CHAIN_FILE.name} is left over from an earlier on: off removes it"
+    chain = read_chain(level.chain)
+    return f" (chained: {chain.command})" if chain is not None else ""
 
 
 def status(project: Path, home: Path) -> list[str]:
@@ -185,7 +249,7 @@ def status(project: Path, home: Path) -> list[str]:
     used = ""
     for level in levels(project, home):
         owner = owner_of(read_settings(level.settings, level.shown))
-        lines.append(f"{level.name} ({level.shown}) — {owner.value}")
+        lines.append(f"{level.name} ({level.shown}) — {owner.value}{chain_note(level, owner)}")
         if owner is not Owner.NONE and not used:
             used = level.name
     lines.append(f"Claude Code uses {used}" if used else "off")
@@ -197,9 +261,12 @@ def default(project: Path, home: Path) -> str:
     if (project / OFF_MARK).exists():
         return f"not turned on — switched off in this project ({OFF_MARK.as_posix()})"
     for level in levels(project, home):
-        if owner_of(read_settings(level.settings, level.shown)) is not Owner.NONE:
+        owner = owner_of(read_settings(level.settings, level.shown))
+        if owner is Owner.OTHER:
+            return f"kept — {level.shown} has another status line; on shows ours beside it"
+        if owner is Owner.OURS:
             return f"kept — {level.shown} already has a status line"
-    return turn_on(target(default_scope(project), project, home), project)
+    return turn_on(target(default_scope(project), project, home), project, home)
 
 
 def answer(args: list[str], project: Path, home: Path) -> list[str] | None:
@@ -214,7 +281,7 @@ def answer(args: list[str], project: Path, home: Path) -> list[str] | None:
         return status(project, home)
     scope = Scope(args[1]) if len(args) == 2 else default_scope(project)
     where = target(scope, project, home)
-    return [turn_on(where, project) if args[0] == "on" else turn_off(where, project)]
+    return [turn_on(where, project, home) if args[0] == "on" else turn_off(where, project)]
 
 
 def main() -> int:

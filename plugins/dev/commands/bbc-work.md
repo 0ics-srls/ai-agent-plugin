@@ -68,8 +68,10 @@ In that session:
 A change of the map — `/dev:bbc-refactor` — is made in the main folder, not in a BB's worktree: it changes
 the map and the contracts other BBs use.
 
-Every work in the worktree stays on its branch and within the BB's scope: the steps of a command that
-would open another branch are skipped there, as `/dev:bbc-plan` steps 1-3 are. Other BBs can be delegated
+Every work in the worktree stays within the BB's scope. `/dev:bbc-plan` works on the worktree's branch, its
+steps 1-3 skipped;
+a bug found there is fixed on a branch of its own opened from the BB's (`/dev:j-bug`, `/dev:bbc-debug`), which
+`/dev:j-close` merges back into the BB's branch. Other BBs can be delegated
 now, each with this command. The integration and the flows are not delegated: `/dev:bbc-integrate` and
 `/dev:bbc-e2e` run in the main folder, once the BBs they compose are merged into the base (`bbc.md` §3.5).
 

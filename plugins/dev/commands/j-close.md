@@ -113,6 +113,14 @@ git push -u origin {branch}
 
 **Read `@merge-strategy` from j-settings.md:**
 
+**A bug opened inside a BB's worktree** — `bug-notes.md` has `**Base:** <branch>` (`/dev:j-bug` step 2) — goes
+back into that branch, whatever `@merge-strategy` says: step 9's rotation committed on `{branch}`, then
+`git checkout <base>`, `git pull origin <base>`, `git merge {branch}` (a conflict is shown and asked as
+below), `{@gate-final}` again when the merge brought anything in, `git push origin <base>`. In the Memory
+Bank only `@bug` and `@plan` are cleared: `@feature` stays, `@branch` is `<base>` again, and `@state` is
+the phase the `## Status` of the BB's `notes.md` shows, not `IDLE`. Step 8 is skipped, and
+the worktree stays: the BB's work goes on in it.
+
 **In a worktree** — `git rev-parse --git-dir` differs from `git rev-parse --git-common-dir`, as a
 `/dev:bbc-work` opens it — the base branch is open in the main folder and `git checkout` of it is refused
 there. With `direct` or `gitflow-simple` (`<base>` is `{@main-branch}` or `{@dev-branch}`), the merge is
@@ -314,7 +322,9 @@ ROTATION RULE (obey verbatim):
    git commit -m "chore(NN-name): close"
    git push origin <the current branch>
    ```
-7. **In a worktree**, with every strategy, once this is pushed: `git status --porcelain` is empty —
+7. **In a worktree**, with every strategy
+   — not after a bug opened inside a BB's worktree (step 7) — once this is pushed:
+   `git status --porcelain` is empty —
    anything there is shown and asked, nothing is lost — then, the main folder being the first line of
    `git worktree list`:
    ```bash

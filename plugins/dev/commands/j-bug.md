@@ -37,6 +37,13 @@ The base branch follows `@merge-strategy`: `gitflow` or `gitflow-simple` → `{@
 git checkout {base-branch}
 git pull origin {base-branch}
 ```
+**In a worktree** — `git rev-parse --git-dir` differs from `git rev-parse --git-common-dir`, as `/dev:bbc-work`
+opens it — the base branch is the worktree's own, the BB's (`git branch --show-current`): it is not
+checked out again — the main branch is open in the main folder, and git refuses it there — and it is
+brought up to date with `git pull origin <it>`. Step 3 opens the bug's branch from it, and step 4 writes
+it under the title of `bug-notes.md` — `**Base:** <the BB's branch>` — so that `/dev:j-close` merges the fix
+back there.
+
 **IMPORTANT:** always start from the latest base branch, to avoid conflicts later.
 
 ### 3. Branch and folder
@@ -62,6 +69,7 @@ git pull origin {base-branch}
 Create `{@tasks}/NN-bug-description/bug-notes.md`:
 ```markdown
 # Bug: NN-bug-description
+**Base:** <the BB's branch>   ← only in a worktree (step 2)
 
 ## Problem
 **Expected:** [what should happen]

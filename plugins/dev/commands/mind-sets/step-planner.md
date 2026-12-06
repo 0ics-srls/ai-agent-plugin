@@ -268,7 +268,8 @@ A migration that moves a type carries the rules of what it moves; a removal that
 says so in one line. The mission is the only shared text the executor of a block reads, so the rules are
 the ones written there.
 
-The mission's `## Code rules` begins with the line of 0 errors and 0 warnings of `tddab-planner.md`
+The mission's `## Code rules` begins with
+the line of 0 errors and 0 warnings and the line of GREEN, EXECUTE and FIX of `tddab-planner.md`
 ("Code rules — in the mission"), transcribed — not the RED one: a Step plan has no RED. Its
 `## Commands` carries the root line and the service line of `tddab-planner.md` ("The commands, by
 level"), transcribed.

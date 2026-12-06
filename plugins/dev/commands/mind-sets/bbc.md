@@ -114,7 +114,9 @@ BBs that can already be seen, then the rest — and shown as a diagram before th
    through that BB's contract, or moved to the BB that owns it — never copied into this one.
 3. **A contract changes only on purpose** (`principles.md` 3.4). A change of a BB's contract — a
    signature, a result, an error, a removed member — is named before it is made, with the BBs that use
-   it, and decided by the user. After it, those BBs are integrated again (`/dev:bbc-integrate`).
+   it, and decided by the user.
+   A contract changes only when a consumer on the other side needs something it cannot ask today: the
+   change names that consumer and that need. After it, those BBs are integrated again (`/dev:bbc-integrate`).
 4. **The definition follows the code.** A change of a BB's files, contract or tests is written in its
    `bb/BB<N>-<name>.md` and, when the contract or the dependencies change, in `BBC-MAP.md`.
 5. **In parallel.** Each BB worked on at the same time as others has its own git worktree, its own

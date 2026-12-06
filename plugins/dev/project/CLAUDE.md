@@ -66,6 +66,11 @@ preflight, readiness check, scoping) is the mindset `code-navigation` of the plu
 
 A subagent inherits none of this by default: if you do not paste it, it will grep.
 
+## Work loop
+
+Write the code, build it, run the tests, and fix what the compiler, the analyzers and the tests report.
+Do not simulate them in the reasoning: a red build costs seconds, a long reasoning costs minutes.
+
 ## Memory Bank — stato reale (AUTO-LOADED)
 @memory-bank/README.md
 @memory-bank/productContext.md

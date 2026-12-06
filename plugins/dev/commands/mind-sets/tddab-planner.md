@@ -131,9 +131,9 @@ Focused run: [`@test-focused-<component>`, filled with this block's test project
 </red>
 
 ### Implementation
-[Code in the target language showing types, signatures, key logic, test assertions.
-Must be detailed enough that whoever executes the task can produce compilable code from it.
-Does NOT need perfect imports or boilerplate — that is filled in while the task runs.
+[The structure, in the target language: the files, the contracts, the signatures without bodies,
+the existing symbols to use, the key logic in a line, the traps found in the analysis — a body only
+when it is itself a decision of the analysis (Rule 1). No test code: the tests are the `- test:` lines.
 No TODOs, no unresolved decisions.]
 
 If a test or a criterion fails, the cause is found with Protocol D — `${CLAUDE_PLUGIN_ROOT}/commands/mind-sets/debug-protocol.md`, read in full — before any change.
@@ -215,8 +215,12 @@ carry.
 ### 1. Information Self-Sufficiency (CRITICAL!)
 **Each TDDAB must be understandable with ZERO context:**
 - Show FULL file paths, not relative references
-- Write code in the target language with types, signatures, key logic, and test assertions
-- Code is REFERENCE — detailed enough for whoever executes the task to produce compilable code, but does NOT need perfect imports or boilerplate
+- The plan decides, the executor writes. The planner is the capable model that knows the project: it
+  decides the structure and checks it against the real code. The executor is a cheaper model: it writes
+  the bodies, the tests, the clean-ups. So the reference code is the structure — the files, the
+  contracts, the signatures without bodies, the existing symbols to use (checked against the code), the
+  key logic in a line, the traps found in the analysis. A function body appears only when it is itself a
+  decision of the analysis. The tests are the `- test:` lines: the plan writes no test code
 - Never reference "previous discussion" or "as we decided"
 - Never use "..." to skip DECISIONS — but acceptable for standard boilerplate
 - `<mission>` must contain enough project context that ANY block works on clean context
@@ -224,6 +228,14 @@ carry.
   the commands, and the code no block changes. What a block changes — a file's content, its lines, a
   symbol's shape — is described in the intro of the block that needs it, as the blocks before leave it:
   a mission that describes it is wrong from the block that changes it on
+
+The level, in a block's `### Implementation`:
+```typescript
+// web/src/app/features/week/week-view.ts
+async onDrop(col: WeekColumn): Promise<void>;
+// same day → return; a COPY { ...todo, dueDate: col.date } in the target column BEFORE the first await
+// (the test reads the columns while the PUT is pending); PUT; catch → report('Could not move the todo', err); finally → loadWeek()
+```
 
 **Why:** the RED task of a block carries the mission and the block's part, the phases after it the block's part, and nothing a block says reaches another block's task. The `<mission>` is the only shared briefing — it must cover architecture, stack, patterns, commands. Compiling and verifying happen while the task is being executed, not while the plan is being written.
 
@@ -493,10 +505,11 @@ objects inline teaches the executor the defect it is supposed to avoid. The miss
 ```
 
 Every mission's `## Code rules` begins with these lines, transcribed as they are — the first one in a
-TDDAB plan, the second in every plan:
+TDDAB plan, the others in every plan:
 
 - A RED test fails: it does not compile, because what it uses does not exist yet, or it runs and fails. Run it and read the result — do not work it out. A test that passes is not a RED: change its data (a date, an id, an input), never its assertions, run it again, and name it in the answer. Nothing is written to make a RED compile: no stand-in type, no local interface, no cast, no edit of generated code — testing-principles.md 1.1, 2.1
 - The plan ends with 0 errors and 0 warnings. Nothing is pre-existing: what is problematic is declared in this mission; any other failure met during the execution — a test, a warning, the environment — is fixed in FIX with Protocol D — principles.md 6.1
+- GREEN, EXECUTE and FIX: write the code, build it, run the focused tests, and fix what the compiler, the analyzers and the tests report. Do not simulate them in the reasoning: a red build costs seconds, a long reasoning costs minutes — principles.md 7.1
 
 The rules are chosen for what the blocks write — a plan with no tests carries no test rules, a
 plan that adds an endpoint carries the error and validation rules — and they are transcribed, not
@@ -521,7 +534,7 @@ For each block, verify:
 - [ ] Block is atomic and deployable
 - [ ] No decisions or options included
 - [ ] File paths are exact
-- [ ] Code shows types, signatures, key logic, assertions (compilability verified while the task runs)
+- [ ] The Implementation shows the structure — files, contracts, signatures without bodies, the existing symbols to use, the key logic in a line — and no function body that is not itself a decision of the analysis; the assertions are the `- test:` lines
 - [ ] Can be rolled back independently
 - [ ] No dependencies on future blocks
 - [ ] Every capability used by more than one block is in the mission's `## Shared Capabilities`,
@@ -581,7 +594,7 @@ Focused run: [`@test-focused-<component>`, filled].
 </red>
 
 ### Implementation
-[Reference code]
+[The structure (Rule 1)]
 
 If a test or a criterion fails, the cause is found with Protocol D — `${CLAUDE_PLUGIN_ROOT}/commands/mind-sets/debug-protocol.md`, read in full — before any change.
 

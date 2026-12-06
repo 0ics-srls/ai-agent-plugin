@@ -39,7 +39,10 @@ the user decides.
   `off` leaves `.claude/statusline.off`, and the setup respects it.
 - Another status line is never lost. `on` saves its command in `statusline-cvm.chain.json` — in
   `.claude/` for `project`, in `~/.claude/` for `user` — and ours runs it at every refresh, with the
-  same session on its input, in a process of its own. What it prints within 0.3 s is shown above ours;
+  same session on its input, in a process of its own. It runs as Claude Code runs a status line: through
+  `sh` on macOS and Linux,
+  on Windows through Git Bash, or PowerShell when Git Bash is absent.
+  What it prints within 0.3 s is shown above ours;
   one that prints nothing (Orca's), is slow or fails leaves ours alone.
   Ours takes its `refreshInterval` and `hideVimModeIndicator`: a line that refreshes itself on a timer
   keeps doing it.

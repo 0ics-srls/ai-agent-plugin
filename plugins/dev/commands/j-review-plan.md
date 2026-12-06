@@ -71,6 +71,10 @@ are.
   Every name and shape a block fixes in a contract is one the language's analyzers accept, as the
   overlay lists them: a refused one fails the gate of the block that writes it and is renamed in all
   the blocks after it.
+- **Reference code**: A function body the reference code already shows is not reported, nor asked removed:
+  the level of `tddab-planner.md` Rule 1 is kept while the plan is written, and a body removed here and
+  written again by the executor is paid three times. A body is still read against the rules, as
+  Conformity says.
 
 ### 5. The plan against the real code
 Print the CODE-NAV PREFLIGHT block first, then, with `@code-nav-local`:
@@ -112,6 +116,13 @@ Print the CODE-NAV PREFLIGHT block first, then, with `@code-nav-local`:
   everything else: back to PROPOSE.
 - **D. Third-party APIs**, when `@code-nav-external` is set: every external call the plan makes, with
   that version's signature. A mismatch or a missing symbol → reported. `none` → skipped.
+- **E. The black boxes**, when `{@tasks}/bbc/BBC-MAP.md` exists — **BLOCKING**:
+  - every member a block adds to, or changes in, a contract of the Core names the consumer on the other
+    side that needs it and what it cannot ask today (`bbc.md` §3):
+    a change of a contract with no consumer named is blocking;
+  - every behaviour a block builds lives in the BB the map gives it to — the BB's responsibility, and what
+    it is NOT responsible for, in `bb/BB<N>-<name>.md`:
+    a behaviour built in another BB is blocking.
 
 When `@code-nav-local` resolves to a text search, the cross-check is a best effort and the report
 says so.
@@ -144,6 +155,10 @@ PLAN REVIEW — ISSUES FOUND
 [Organization Not Executed]
 - the shared part, the mechanism or the library the plan does not follow
 
+[Black Boxes — BLOCKING]
+- block id + the contract member without its consumer, or the behaviour + the BB that builds it + the BB
+  the map gives it to
+
 [Structural Issues]
 [Completeness Issues]
 [Rule Violations]
@@ -162,6 +177,7 @@ PLAN REVIEW — APPROVED ✅
 ✓ Code cross-check: the symbols and paths it uses exist
 ✓ Reuse: no block rewrites a capability that already exists
 ✓ Organization: shared parts, owners and mechanism as approved
+✓ Black boxes: every contract change has its consumer, every behaviour its BB (only with a map)
 ✓ Rules: the mindsets of j-settings.md
 ✓ CVM parsePlan: valid
 

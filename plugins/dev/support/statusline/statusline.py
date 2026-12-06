@@ -19,8 +19,11 @@ from __future__ import annotations
 
 import io
 import json
+import os
+import shutil
 import subprocess
 import sys
+from collections.abc import Mapping
 from dataclasses import dataclass
 from enum import Enum
 from pathlib import Path
@@ -28,6 +31,8 @@ from pathlib import Path
 BAR_WIDTH = 14
 CHAIN_WAIT = 0.3  # seconds the chained command's lines are waited for, as Starship's command_timeout
 ERROR_WIDTH = 60
+GIT_BASH_VARIABLE = "CLAUDE_CODE_GIT_BASH_PATH"  # where Claude Code's setup tells it Git Bash is
+POWERSHELL: tuple[str, ...] = ("powershell", "-NoProfile", "-Command")
 PLANEXECUTOR = "planexecutor"
 RESET = "\033[0m"
 DIM = "\033[2m"
@@ -307,12 +312,27 @@ def render(session: Session, branch: str, execution: Execution | None, plan: Pla
     return "  ".join(parts)
 
 
+def windows_shell(environ: Mapping[str, str], git: str | None) -> list[str]:
+    """The shell Claude Code runs a status line in on Windows, as the argv that precedes the command:
+    "through Git Bash when Git Bash is installed, or through PowerShell when Git Bash is absent"
+    (code.claude.com/docs/en/statusline). `bash` is not looked up on the PATH: it can be WSL's."""
+    chosen = environ.get(GIT_BASH_VARIABLE)
+    if chosen:
+        return [chosen, "-c"]
+    if git is not None:
+        bash = Path(git).parent.parent / "bin" / "bash.exe"  # <Git>\cmd\git.exe → <Git>\bin\bash.exe
+        if bash.is_file():
+            return [str(bash), "-c"]
+    return list(POWERSHELL)
+
+
 def _start(command: str) -> subprocess.Popen[bytes]:
     """The command, started as Claude Code starts a status line, in a process of its own: Claude Code
     cancels our script at its next update, and the command goes on to its end."""
     if sys.platform == "win32":
         return subprocess.Popen(
-            command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+            [*windows_shell(os.environ, shutil.which("git")), command],
+            stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
             # Not DETACHED_PROCESS: a console program it starts would open a window at every refresh.
             creationflags=subprocess.CREATE_NO_WINDOW | subprocess.CREATE_NEW_PROCESS_GROUP,
         )

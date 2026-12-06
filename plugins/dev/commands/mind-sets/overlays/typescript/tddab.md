@@ -1,7 +1,8 @@
 # TypeScript — TDDAB
 
 How the blocks of a TDDAB plan (`mind-sets/tddab-planner.md`) are written in a TypeScript frontend:
-the tests by level and the reference code of a block. How a test is written is `testing.md`.
+the tests by level, and the code the RED and the GREEN of a block write — the plan gives only its
+structure (`tddab-planner.md` Rule 1). How a test is written is `testing.md`.
 
 ---
 

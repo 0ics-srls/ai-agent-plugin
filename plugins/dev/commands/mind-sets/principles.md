@@ -57,6 +57,9 @@ name that says it (`money`, `auth/tokens`), an owner and a contract. The dumping
 of its own parts, and the composition root reads in ten seconds: from it you can see what exists and
 who provides it.
 
+3.7 **An entity starts with the attributes its goal needs.** Each attribute has a real use, not a
+hypothetical one; the entity grows with the project, when a goal needs more.
+
 ## 4. Errors and input
 
 4.1 **Errors belong to the domain and are translated at the boundary.** The domain reports its

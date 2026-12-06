@@ -41,6 +41,8 @@ the user decides.
   `.claude/` for `project`, in `~/.claude/` for `user` — and ours runs it at every refresh, with the
   same session on its input, in a process of its own. What it prints within 0.3 s is shown above ours;
   one that prints nothing (Orca's), is slow or fails leaves ours alone.
+  Ours takes its `refreshInterval` and `hideVimModeIndicator`: a line that refreshes itself on a timer
+  keeps doing it.
   `off` puts back the status line ours replaced, as it was, and deletes the file.
 - The line changes as soon as the settings are saved; no restart.
 - `project` writes the path of the project on this machine: the same folder opened from another

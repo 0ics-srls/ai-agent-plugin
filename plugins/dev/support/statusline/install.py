@@ -45,6 +45,8 @@ OUR_SCRIPTS = (PROJECT_SCRIPT.as_posix().removeprefix(".claude/"), USER_SCRIPT.n
 OFF_MARK = Path(".claude/statusline.off")  # `off project` leaves it: the setup's default respects it
 CHAIN_FILE = Path(".claude/statusline-cvm.chain.json")  # under the project or the home: what ours runs beside it
 EXIT_DONE, EXIT_REFUSED, EXIT_USAGE = 0, 1, 2
+# The keys of a status line that say how Claude Code runs it: ours runs the chained one, so ours takes them.
+CARRIED = ("refreshInterval", "hideVimModeIndicator")
 
 
 class Scope(Enum):
@@ -80,6 +82,14 @@ class Level:
     settings: Path
     shown: str
     chain: Path | None  # the chain file of ours at this level; None where ours is never written
+
+
+@dataclass(frozen=True)
+class Chained:
+    """What ours runs beside it, and the keys of that status line ours takes for it."""
+
+    chain: Chain
+    carried: dict[str, object]
 
 
 class Refused(Exception):
@@ -152,8 +162,16 @@ def command_in(settings: dict[str, object]) -> str:
     return command if isinstance(command, str) else ""
 
 
+def carried_in(status_line: object) -> dict[str, object]:
+    """The keys of CARRIED a status line value has, as they are; none when it is not an object."""
+    if not isinstance(status_line, dict):
+        return {}
+    return {key: status_line[key] for key in CARRIED if key in status_line}
+
+
 def owner_of(settings: dict[str, object]) -> Owner:
-    """Whose status line the settings hold; with command_in, the only functions that look inside the key."""
+    """Whose status line the settings hold; with command_in and carried_in, the only functions that look
+    inside the key."""
     if KEY not in settings:
         return Owner.NONE
     if any(script in command_in(settings) for script in OUR_SCRIPTS):
@@ -166,20 +184,24 @@ def write_settings(path: Path, settings: dict[str, object]) -> None:
     path.write_text(json.dumps(settings, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
-def chained_for(where: Target, project: Path, home: Path) -> Chain | None:
+def chained_for(where: Target, project: Path, home: Path) -> Chained | None:
     """What ours runs beside it: the status line Claude Code would use without ours — the first one from
-    the target's level down. Ours found on the way passes on its own chain."""
+    the target's level down. A chain of ours that holds the line it replaced passes it on; one without
+    names a line that still lives below, which is read again."""
     for level in levels_down_from(where.scope, project, home):
         settings = read_settings(level.settings, level.shown)
         owner = owner_of(settings)
+        same_file = level.settings == where.settings
         if owner is Owner.OTHER:
             command = command_in(settings)
             if not command.strip():
                 raise Refused(f"kept — {level.shown} has a status line with no command to run beside ours")
-            return Chain(command=command, restore=settings[KEY] if level.settings == where.settings else None)
+            line = settings[KEY]
+            return Chained(Chain(command=command, restore=line if same_file else None), carried_in(line))
         chain = read_chain(level.chain) if owner is Owner.OURS and level.chain is not None else None
-        if chain is not None:
-            return chain if level.settings == where.settings else Chain(command=chain.command, restore=None)
+        if chain is not None and chain.restore is not None:
+            restore = chain.restore if same_file else None
+            return Chained(Chain(command=chain.command, restore=restore), carried_in(chain.restore))
     return None
 
 
@@ -189,23 +211,24 @@ def turn_on(where: Target, project: Path, home: Path) -> str:
         raise Refused(
             f"not turned on — {PROJECT_SCRIPT.as_posix()} is not in this project (the set is a plugin): use: on user"
         )
-    chain = chained_for(where, project, home)
+    chained = chained_for(where, project, home)
     if where.scope is Scope.USER:
         where.script.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(Path(__file__).resolve().parent / PROJECT_SCRIPT.name, where.script)
     else:
         (project / OFF_MARK).unlink(missing_ok=True)
     # The other status line is saved before ours takes its place: it is never lost.
-    if chain is None:
+    if chained is None:
         where.chain.unlink(missing_ok=True)
     else:
-        write_chain(where.chain, chain)
-    wanted: dict[str, object] = {"type": "command", "command": where.command, "padding": 0}
+        write_chain(where.chain, chained.chain)
+    carried = chained.carried if chained is not None else {}
+    wanted: dict[str, object] = {"type": "command", "command": where.command, "padding": 0, **carried}
     if settings.get(KEY) != wanted:
         settings[KEY] = wanted
         write_settings(where.settings, settings)
     said = f"on ({where.scope.value}) — {where.shown}"
-    return said if chain is None else f"{said} (chained: {chain.command})"
+    return said if chained is None else f"{said} (chained: {chained.chain.command})"
 
 
 def turn_off(where: Target, project: Path) -> str:

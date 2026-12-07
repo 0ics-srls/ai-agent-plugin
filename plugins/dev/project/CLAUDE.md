@@ -79,9 +79,3 @@ Do not simulate them in the reasoning: a red build costs seconds, a long reasoni
 @memory-bank/activeContext.md
 @memory-bank/progress.md
 MB was READEN!
-
-## The set's updates
-
-At the start of a session, before the first answer, run `/dev:j-update`. It says in one line that the
-project is at the installed version of the set, or shows what a newer version asks of this project
-and repairs it on the user's word. Delete this section to run `/dev:j-update` only by hand.

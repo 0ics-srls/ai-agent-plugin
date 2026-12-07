@@ -382,7 +382,7 @@ the scan or the answers, the unknown ones left out.
 
 ## Project
 @language: {the overlay folder's name, or the language the user named}   # one key per component in a monorepo: @language-backend, @language-frontend
-@set-version: {the installed version: the line "installed" that ${CLAUDE_PLUGIN_ROOT}/support/update/version.py prints}   # the set's version this project was brought to; /dev:j-update advances it
+@set-version: {written by step 19}   # the set's version this project was brought to
 
 ## Mindsets
 @mindsets-branches: {service-layers, data, api, resilience, operations, security, frontend, game — the ones that apply | none}
@@ -448,15 +448,12 @@ the scan or the answers, the unknown ones left out.
 ## Local Limitations
 @limitations: {services that do not run locally|none}
 ```
-With `@set-version` written for the first time, and `CLAUDE.md` without such a section,
-the section `## The set's updates` of `j-update.md` is added at the end of `CLAUDE.md`
-(created with it when missing): it asks for `/dev:j-update` at the start of a session. A section the user
-deleted is never written back, because the key is there.
+Then step 19, before the commit.
 
 ### 12. Commit what this command produced
 Only the files this command wrote, by path:
 ```bash
-git add j-settings.md .claude/settings.json <what step 0b wrote> <CLAUDE.md, when step 0d or step 11 changed it> <sgconfig.yml and .ast-grep/, when step 7 wrote them> <each file steps 7 and 8 created or changed, package.json included>
+git add j-settings.md .claude/settings.json <what step 0b wrote> <CLAUDE.md, when step 0d changed it> <each file a repair of step 19 changed> <sgconfig.yml and .ast-grep/, when step 7 wrote them> <each file steps 7 and 8 created or changed, package.json included>
 git commit -m "chore(j-setup): project settings and lint configuration"
 ```
 Other pending changes stay as they are, and the report names them.
@@ -476,7 +473,7 @@ Only what holds before any code exists:
 - git: the main branch, and the merge strategy (asked as in step 10; `direct` by default) with its
   `@dev-branch`;
 - folders: `@tasks: tasks/`;
-- `@set-version`: the installed version (`${CLAUDE_PLUGIN_ROOT}/support/update/version.py`).
+- `@set-version`: written by step 19.
 - methodology: `@backend-method` (asked: TDDAB by default),
   and `@executor-model: inherit` unless the user names a model;
 - base library: asked — is there a library the new project will build on? → `@base-library`;
@@ -489,9 +486,8 @@ included.
 
 ### 16. Write and commit
 `j-settings.md` with the sections above that have values, and the header line
-`# Base settings — j-new-project completes them`. With `@set-version` written for the first time, the
-section of `CLAUDE.md` is added as step 11 says. Commit it alone:
-`git add j-settings.md .claude/settings.json <what step 0b wrote> <CLAUDE.md, when step 0d or step 16 changed it> && git commit -m "chore(j-setup): base settings"`.
+`# Base settings — j-new-project completes them`. Then step 19, before the commit. Commit it alone:
+`git add j-settings.md .claude/settings.json <what step 0b wrote> <CLAUDE.md, when step 0d changed it> <each file a repair of step 19 changed> && git commit -m "chore(j-setup): base settings"`.
 
 ### 17. Report
 The base settings, the keys left for `/dev:j-new-project`, what the user declined in step 0, and the next
@@ -516,6 +512,20 @@ profile's branches, the question «Closed classes» of step 10; otherwise `@clos
 
 ---
 
+## THE SET'S UPDATES (steps 11, 16 and 20 run it)
+
+### 19. The project brought to the installed version of the set
+`/dev:j-update` steps 1, 3 and 4, as they are written there, run here: the user is not sent to `/dev:j-update`.
+- step 1: exit 0 → nothing to do, and nothing is said; exit 2 → its line goes in the report, and
+  `@set-version` is not written;
+- step 3: each entry's `## Check` run; an entry that finds nothing is not shown; a finding → its
+  `## Repair`, on the user's word, as step 3 says there — the only question of this step;
+- step 4: `@set-version` written in `j-settings.md`.
+No clean tree is asked: this command commits its own files, by path (step 12, 16 or 21). A repair the user
+refused goes in the report, with `/dev:j-update` to make it later.
+
+---
+
 ## VALIDATE MODE (j-settings.md exists)
 
 ### 20. Read and repair
@@ -532,8 +542,7 @@ Repairs, made silently:
   `@mindsets-dir`, the ports, the database keys…) → listed, and removed on confirmation.
 - `@start-<component>` or `@stop-<component>` missing → from step 8.
 - `@executor-model` missing → `inherit` is written; nothing is asked.
-- `@set-version` missing → not written here: `/dev:j-update` writes it after its entries.
-  Writing it here would skip every entry the project has not run.
+- `@set-version` missing, or older than the installed version → step 19, after the other repairs.
 - `@code-nav-local` / `@code-nav-external` / `@own-code-roots` / `@vendored-globs` missing →
   detected as in step 9.
 - Settings written as base settings (header from step 16) on a project that now has build files →
@@ -576,5 +585,5 @@ scratch (delete `j-settings.md` and go to step 2). Kept → what the repairs cha
 - **Leave out what is not known**: a missing key is filled by the command that learns it.
 - **Propose, then confirm** before writing.
 - **Keep the user's edits** in validate mode.
-- It writes `j-settings.md`, `sgconfig.yml`, the lint configuration files and what the test levels need
-  (step 8), and commits exactly those — in PROFILE GIVEN the command that called (`/dev:j-new-project`, `/dev:bbc-core`) commits them with its plan.
+- It writes `j-settings.md`, `sgconfig.yml`, the lint configuration files, what the test levels need
+  (step 8) and what a repair of step 19 changes, and commits exactly those — in PROFILE GIVEN the command that called (`/dev:j-new-project`, `/dev:bbc-core`) commits them with its plan.

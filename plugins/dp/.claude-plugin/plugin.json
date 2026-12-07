@@ -1,6 +1,6 @@
 {
   "name": "dp",
-  "version": "2.32.12",
+  "version": "2.32.13",
   "description": "Data packages for the Data Platform (dp-*): scaffold, change, validate locally with the Host's own checks, register; with a local Data Platform in docker.",
   "license": "MPL-2.0",
   "repository": "https://github.com/0ics-srls/ai-agent-plugin",

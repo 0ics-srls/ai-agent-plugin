@@ -67,7 +67,15 @@ def _parser(module_name: str, attr: str = "language"):
     try:
         import tree_sitter as ts  # noqa: PLC0415 - optional dependency, checked at run time
         mod = __import__(module_name)
-        return ts.Parser(ts.Language(getattr(mod, attr)()))
+        grammar = getattr(mod, attr)()
+        if isinstance(grammar, int):
+            # A package that still returns the grammar's address (tree-sitter-perl, up to 2.1.2):
+            # tree-sitter 0.26 deprecates the int and takes the capsule the other packages return.
+            import ctypes  # noqa: PLC0415 - only for such a package
+            new = ctypes.pythonapi.PyCapsule_New
+            new.restype, new.argtypes = ctypes.py_object, (ctypes.c_void_p, ctypes.c_char_p, ctypes.c_void_p)
+            grammar = new(grammar, b"tree_sitter.Language", None)
+        return ts.Parser(ts.Language(grammar))
     except Exception:  # noqa: BLE001 - absent grammar is a declared gap, not an error
         return None
 

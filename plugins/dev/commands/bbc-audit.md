@@ -69,7 +69,7 @@ code, `file:line`), the evidence, what the map says instead; the BBs with no fin
 `to build`, named.
 
 The roadmap: with the report written, the audit's line of `## Roadmap` in `{@tasks}/bbc/BBC-MAP.md` is
-marked done (`bbc.md` §2), findings or not.
+marked done (`roadmap.md` §2), findings or not.
 
 ### 6. Commit
 ```bash

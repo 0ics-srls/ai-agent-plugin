@@ -23,8 +23,10 @@ ls -d secrets vault private .secrets 2>/dev/null
   → 🛑 STOP: do NOT delete, do NOT overwrite. This is a MIGRATION (inventory + move + rewire paths),
   not this command. Report `ls -la` and ask the user.
 - `GITCRYPT_ALREADY_INIT` → ⚠️ NOT a stop: **SKIP STEP 2** (re-init would regenerate the key and
-  ORPHAN existing encrypted secrets). Reuse the existing key, continue STEP 3+ creating only what is
-  MISSING. (This makes the command safe to re-run to finish a partial setup.)
+  ORPHAN existing encrypted secrets). Reuse the existing key and continue STEP 3+, creating only what
+  is MISSING; a re-run on a project already set up repairs its `.gitattributes` (STEP 3)
+  and checks that every committed secret still decrypts (STEP 8). (This makes the command safe to
+  re-run to finish a partial setup.)
 
 **ABSOLUTE RULE: NEVER delete/overwrite/empty an existing secrets dir or key. Create only what is missing.**
 
@@ -39,11 +41,17 @@ git-crypt --version
 git-crypt init
 ```
 
-## STEP 3 — .gitattributes (create if missing; if it exists APPEND only the missing lines)
-```
-.00-secrets/** filter=git-crypt diff=git-crypt
-.00-secrets/README.md !filter !diff
-```
+## STEP 3 — .gitattributes — the git-crypt lines, right and at the end
+Run, from the project's root:
+`python3 ${CLAUDE_PLUGIN_ROOT}/support/secrets/check.py --fix`
+(`python` where `python3` does not answer).
+It writes the two git-crypt lines, `-text` on the first, as the LAST lines of `.gitattributes`
+(created when missing), and removes them from wherever else they were; the rest of the file and its
+line endings are kept. They go at the end because `.gitattributes` is last-match-wins: an end-of-line
+rule after them (`* text=auto`, `*.env text eol=lf`) would turn `text` on again for the secrets, git
+would convert the ciphertext, and the secret could never be decrypted again (issue #40).
+Read its output: a `✗` line is fixed before going on — `treated as text` by an attribute this step
+cannot move, `cannot decrypt` as `docs/git-encryption.md` says (STEP 7).
 
 ## STEP 4 — .gitignore — CRITICAL override (APPEND at the end if missing)
 Patterns like `*.key *.pem *.env credentials*` would also match `.00-secrets/<file>` → git-crypt
@@ -126,6 +134,13 @@ plaintext in your working tree.
   → save the base64 in your password manager.
 - ⚠️ Without the key, encrypted secrets are UNRECOVERABLE. Only backup = password manager.
 
+## A secret that no longer decrypts
+A secret that no longer decrypts is repaired only by committing it again from its plaintext:
+the copy of a working tree that still has it, or the source it came from (the provider, the password
+manager). The commit that broke it went through an end-of-line conversion, so first the git-crypt lines
+of `.gitattributes` are put right — last, with `-text` — or the new commit breaks the same way.
+`check.py`, the check `/dev:j-init-secrets` runs, names such a file: `✗ cannot decrypt .00-secrets/<file>`.
+
 ## Verify
     git check-ignore .00-secrets/.key              # empty = git tracks it (not ignored)
     git-crypt status | grep 00-secrets             # encrypted
@@ -167,7 +182,7 @@ Run this block: it prints `SETUP OK` only if every check passes, otherwise it sa
 fail=0
 git-crypt status >/dev/null 2>&1 || { echo "✗ git-crypt not active"; fail=1; }
 [ -z "$(git check-ignore .00-secrets/.key 2>/dev/null)" ] || { echo "✗ .00-secrets/ is gitignored (missing !.00-secrets/** in .gitignore)"; fail=1; }
-grep -q '.00-secrets/\*\* filter=git-crypt' .gitattributes 2>/dev/null || { echo "✗ .gitattributes missing git-crypt rule"; fail=1; }
+python3 ${CLAUDE_PLUGIN_ROOT}/support/secrets/check.py || fail=1
 [ -f .00-secrets/README.md ] || { echo "✗ .00-secrets/README.md missing"; fail=1; }
 [ -f git-crypt.key ] || { echo "✗ git-crypt.key not generated (key to hand over)"; fail=1; }
 printf 'probe: ok\n' > .00-secrets/_probe.yaml

@@ -67,7 +67,11 @@ Want to continue from here or do you have updates?
 ### 6. Resume
 Updates from the user → listen. Confirmed → resume the phase, as the command that owns it says
 (`/dev:j-new-project` for `01-scaffold`, `/dev:j-new-feature` for a feature, `/dev:j-bug` for a bug; CLOSE is
-`/dev:j-close`'s, DEPLOY `/dev:j-deploy`'s). A task whose `notes.md` says `Flow: j-step` is a feature in steps:
+`/dev:j-close`'s, DEPLOY `/dev:j-deploy`'s).
+`@roadmap` in the Memory Bank → the work is a roadmap's: `/dev:rm-exec` resumes it, at the work and the
+phase the Memory Bank shows, and goes on to the next works. Resumed by hand instead — the phases, then
+`/dev:j-close` — the work is closed and the roadmap waits for `/dev:rm-exec`.
+A task whose `notes.md` says `Flow: j-step` is a feature in steps:
 `/dev:j-step` resumes it — the step left half way, or the next one. A task whose `notes.md` has `## BB scope` is a black-box work: its
 phases are resumed as the command of its `Flow:` line says (`/dev:bbc-core`, `/dev:bbc-plan`, `/dev:bbc-refactor`,
 `/dev:bbc-integrate`, `/dev:bbc-e2e`; `/dev:bbc-plan` when the line is missing), with the BB's scope (`bbc.md` §3); a bug whose `bug-notes.md`

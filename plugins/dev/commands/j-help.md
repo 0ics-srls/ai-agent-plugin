@@ -13,6 +13,7 @@ description: Help (junior workflow). Shows all available junior commands with de
 FIRST TIME SETUP:
   /dev:j-setup        → Configure project settings (REQUIRED before other commands)
   /dev:j-init-secrets → Encrypt the project's secrets in git (.00-secrets/, git-crypt)
+  /dev:j-update       → Bring the project to the installed version of the set: the repairs a newer release asks
   /dev:j-mcp-setup    → Install/configure MCP servers (CVM, code navigation, ChromeDevTools)
   /dev:j-ci-setup     → Set up CI/CD: a production branch, the gate on its pull requests, the deploy on merge
   /dev:j-new-project  → Create a brand new project with all foundations, or bring an existing one in
@@ -50,6 +51,11 @@ LARGE PROJECTS — BLACK BOXES (BBC):
   /dev:bbc-e2e        → Plan the end-to-end tests of the map's flows
   /dev:bbc-audit      → Check the code against the analysis: a report, and a feature that fixes it
   /dev:bbc-debug      → Fix a bug that crosses several black boxes
+
+ROADMAP — a development executed by a lead:
+  /dev:rm-prepare     → Write the roadmap of a development with you: the works in order, each with its request
+  /dev:rm-review      → Review the roadmap before it runs: format, order, the size and the request of each work
+  /dev:rm-exec        → Execute the roadmap as its lead: plan, review, execution by a subagent, close — work by work
 
 AUDIT:
   /dev:x-audit-code   → Audit the code, one command, to the report: the map, the description, the cards confirmed by reading

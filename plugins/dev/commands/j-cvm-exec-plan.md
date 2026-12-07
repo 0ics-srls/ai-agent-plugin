@@ -44,8 +44,9 @@ mcp__cvm__start    → programId: "planexecutor", executionId: "run-<timestamp>"
 ### 3. The loop — one CVM call per turn
 `mcp__cvm__getTask`, do the task, `mcp__cvm__submitTask` with the answer the task asks for, wait for
 its reply, then the next `getTask` — until it answers "Execution completed". What each task does is
-in the task and in the plan. Every CVM call is made by the main conversation, one per turn: two in the
-same turn put the phases out of step.
+in the task and in the plan.
+Every CVM call is made by the conversation that runs this command, one per turn: two in the same turn
+put the phases out of step.
 
 **The lines a task cites are read, always.** A task that points at lines of the plan file — `See
 <plan> lines X-Y` — is done only after those lines are read, all of them: they hold the block's

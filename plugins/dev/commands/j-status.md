@@ -19,6 +19,7 @@ git worktree list
 ### 2. Read from MB
 - `activeContext.md` - current state, feature, branch
 - `progress.md` - what's done
+- with `@roadmap` in the Memory Bank, the roadmap's file and the works done of the total
 
 ### 3. Read the project
 - Its name and what it is: `productContext.md` of the Memory Bank
@@ -48,6 +49,9 @@ OPEN WORKTREES:
 
 STATE:
 [LISTEN/ANALYZE/INVENTORY/PROPOSE/PLAN/DIAGNOSE/DEVELOP/CLOSE/DEPLOY or IDLE]
+
+[With @roadmap:]
+ROADMAP: [the roadmap's file] — [works done] of [all its works], executed by /dev:rm-exec
 
 [If mismatch found:]
 ⚠️ MB says branch X but you're on Y - run /dev:j-continue to sync

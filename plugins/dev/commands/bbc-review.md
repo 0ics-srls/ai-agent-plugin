@@ -7,6 +7,7 @@ description: "BBC — review the analysis: the black-box map against the require
   `productContext.md` says what the project around the map is.
 - `j-settings.md` at the repository root (missing → run `/dev:j-setup` first).
 - If not read this session: `${CLAUDE_PLUGIN_ROOT}/commands/mind-sets/bbc.md`.
+- `${CLAUDE_PLUGIN_ROOT}/commands/mind-sets/roadmap.md` — the format of the roadmap step 5 writes (§1).
 - The map: `{@tasks}/bbc/BBC-MAP.md` and `{@tasks}/bbc/bb/` (missing → `/dev:bbc-analyze` first). Its
   `## Requirements` holds the requirements the map is reviewed against, written by `/dev:bbc-analyze`.
 
@@ -83,8 +84,11 @@ method):
 4. the flows — `/dev:bbc-e2e`;
 5. the code against the analysis — `/dev:bbc-audit`.
 Show it with AskUserQuestion: approved, or what to change. The approved roadmap goes in `BBC-MAP.md`,
-`## Roadmap`, each step with the BBs (or the flows) it covers, each with its own status (`bbc.md` §2). A map that already has
-one: the steps already done stay, the rest is proposed again.
+`## Roadmap`, written in the format of `roadmap.md` §1, with its `Reviewed:` line: each step with its
+works — the Core, one per BB, the integrations, the flows, the audit — each with its command (`bbc.md`
+§2); a BB's line names `/dev:bbc-plan`, and `/dev:bbc-work` is the way to delegate that same work by hand.
+`/dev:rm-exec` executes it, or each work is run by hand. A map that already has one: the works already
+done stay, the rest is proposed again.
 
 ### 6. Commit
 ```bash

@@ -93,10 +93,11 @@ develops it writes its files in its definition.
 
 **The roadmap**, `## Roadmap` in `BBC-MAP.md`: its steps in order — the Core of the contracts, the BBs,
 the integrations, the flows, and last the audit of the code against the map — each with the BBs (or the
-flows) it covers, each of them with its own status. `/dev:bbc-review` proposes it and the user approves it.
-Who marks a step done: `/dev:j-close` marks the Core, a BB, an integration, a flow, by the `Flow:` line of
-the work it closes — a step whose BBs go in parallel closes BB by BB, and is done when all of its are;
-`/dev:bbc-audit` marks the audit step, when its report is written.
+flows) it covers, each of them with its own status. It is written in the format of `roadmap.md` §1.
+`/dev:bbc-review` proposes it and the user approves it.
+Who marks a work done is in `roadmap.md` §2; the line of a black-box work is found by the `Flow:` line
+of the work `/dev:j-close` closes — the Core, a BB, an integration, a flow — and a step whose BBs go in
+parallel closes BB by BB.
 
 The map is written from the requirements and the user's approvals, never from code. A BB's files are
 written in its definition by the plan that builds it. The existing code a new part uses is an external

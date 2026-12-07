@@ -40,5 +40,6 @@ which branch, and what `/dev:j-setup` and `/dev:j-new-project` read from it. A l
 - `bdd-overlay.md` — on request only, with the language's `bdd.md`.
 - `bbc.md` — the method of the black boxes, for a project too large for one context window; read by
   the `bbc-*` commands.
+- `roadmap.md` — the roadmap of a development, in one format for every project; read by the `rm-*` commands.
 - `audit.md` — the cards of the code audit: what is verified by reading the code, and how it is
   decided; read by `/dev:x-audit-code`.

@@ -280,8 +280,11 @@ Notes for the /dev:j-close context:
 - **A black-box work** (`## BB scope` in its `notes.md`): its lines of `## Roadmap` in
   `{@tasks}/bbc/BBC-MAP.md` marked done, by the `Flow:` line of `notes.md` — the Core of a `/dev:bbc-core`, the BB of a `/dev:bbc-plan`,
   the BBs integrated by a `/dev:bbc-integrate`, the flows of a `/dev:bbc-e2e`; a `/dev:bbc-refactor` has none. A step
-  is done when all of its lines are (`bbc.md` §2). The audit's line is `/dev:bbc-audit`'s to mark, not this
-  command's.
+  is done when all of its lines are (`roadmap.md` §1). The audit's line is `/dev:bbc-audit`'s to mark, not
+  this command's.
+- **A work of `{@tasks}/ROADMAP.md`** (the line `Roadmap: <title>` in its `notes.md`):
+  the line of `{@tasks}/ROADMAP.md` with that title is marked `- [x]` (`roadmap.md` §2). A task without
+  that line marks nothing there.
 - Update MB:
   - In `progress.md` → the closed task's lines move to `history.md` (the rotation below)
   - In `activeContext.md` → clear `@feature` or `@bug`, `@branch` and `@plan`; set `@state::IDLE`
@@ -318,7 +321,7 @@ ROTATION RULE (obey verbatim):
    `{@dev-branch}` after a local merge, `{branch}` with a pull request). In a worktree this step runs
    before the push of step 7, on `{branch}`, so that the base receives the rotation with the work:
    ```bash
-   git add memory-bank/ {@tasks}/NN-name/ <{@tasks}/bbc/BBC-MAP.md, for a black-box work>
+   git add memory-bank/ {@tasks}/NN-name/ <{@tasks}/bbc/BBC-MAP.md, for a black-box work> <{@tasks}/ROADMAP.md, for a work of it>
    git commit -m "chore(NN-name): close"
    git push origin <the current branch>
    ```

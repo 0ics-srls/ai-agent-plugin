@@ -7,6 +7,9 @@ the current block N/M with its id, and the phase the planexecutor's log says —
 for a Step plan. With no execution, or a completed one, the branch and the model alone.
 With `--chain <file>`, it first runs the status line the chain file names, with the same stdin, and
 shows what that one prints within CHAIN_WAIT above its own line.
+When the project's `j-settings.md` is behind the set installed beside this script (or names no version),
+the line ends with `⚠ set <project's> → <installed>: /j-update`, as the set's `update/version.py` says it;
+a copy of this file alone, with no `update/` beside its folder, draws no such part.
 
 The files of `.cvm/` are the CVM's: each is read once, by a reader that maps it into the types below.
 The chain file — the status line ours runs beside it, written by `install.py` — has its type and its
@@ -42,6 +45,10 @@ GREEN = "\033[32m"
 RED = "\033[31m"
 YELLOW = "\033[33m"
 CYAN = "\033[36m"
+WARN = "\033[38;5;214m"
+VERSION_TOOL = Path(__file__).resolve().parent.parent / "update" / "version.py"
+VERSION_WAIT = 2  # seconds version.py is given
+EXIT_BEHIND = 1  # version.py: the project is behind, or names no version
 
 
 class PlanType(Enum):
@@ -312,6 +319,30 @@ def render(session: Session, branch: str, execution: Execution | None, plan: Pla
     return "  ".join(parts)
 
 
+def update_part(project: Path) -> str:
+    """`⚠ set <project's> → <installed>: /j-update` when version.py says the project is behind; "" when
+    the project has no `j-settings.md`, when version.py is not beside this file, and on any other answer."""
+    if not (project / "j-settings.md").is_file() or not VERSION_TOOL.is_file():
+        return ""
+    try:
+        done = subprocess.run(
+            [sys.executable, str(VERSION_TOOL)],
+            cwd=project, capture_output=True, timeout=VERSION_WAIT, check=False,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return ""
+    if done.returncode != EXIT_BEHIND:
+        return ""
+    said: dict[str, str] = {}
+    for line in done.stdout.decode("utf-8", "replace").splitlines():
+        key, _, value = line.partition(" ")
+        said.setdefault(key, value.strip())
+    installed, recorded = said.get("installed", ""), said.get("project", "")
+    if not installed or not recorded:
+        return ""
+    return f"{WARN}⚠ set {recorded} → {installed}: /j-update{RESET}"
+
+
 def windows_shell(environ: Mapping[str, str], git: str | None) -> list[str]:
     """The shell Claude Code runs a status line in on Windows, as the argv that precedes the command:
     "through Git Bash when Git Bash is installed, or through PowerShell when Git Bash is absent"
@@ -370,6 +401,7 @@ def main() -> None:
     session = read_session(payload.decode("utf-8", "replace"))
     cvm = session.project / ".cvm"
     ours = render(session, read_branch(session.project), read_execution(cvm), read_plan(cvm))
+    ours = "  ".join(part for part in (ours, update_part(session.project)) if part)
     print("\n".join(line for line in (theirs, ours) if line))
 
 

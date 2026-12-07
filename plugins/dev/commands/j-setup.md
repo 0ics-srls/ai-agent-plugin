@@ -382,6 +382,7 @@ the scan or the answers, the unknown ones left out.
 
 ## Project
 @language: {the overlay folder's name, or the language the user named}   # one key per component in a monorepo: @language-backend, @language-frontend
+@set-version: {the installed version: the line "installed" that ${CLAUDE_PLUGIN_ROOT}/support/update/version.py prints}   # the set's version this project was brought to; /dev:j-update advances it
 
 ## Mindsets
 @mindsets-branches: {service-layers, data, api, resilience, operations, security, frontend, game — the ones that apply | none}
@@ -399,6 +400,7 @@ the scan or the answers, the unknown ones left out.
 
 ## Methodology
 @backend-method: {tddab|step}
+@executor-model: {inherit|sonnet|opus|haiku|fable}   # the model of the subagent that executes a plan for /dev:rm-exec; inherit = the session's
 
 ## Linting
 @lint-astgrep: ast-grep scan --globs '!externals/**' {--globs '!<glob>' for each generated glob of the project's languages}
@@ -446,11 +448,15 @@ the scan or the answers, the unknown ones left out.
 ## Local Limitations
 @limitations: {services that do not run locally|none}
 ```
+With `@set-version` written for the first time, and `CLAUDE.md` without such a section,
+the section `## The set's updates` of `j-update.md` is added at the end of `CLAUDE.md`
+(created with it when missing): it asks for `/dev:j-update` at the start of a session. A section the user
+deleted is never written back, because the key is there.
 
 ### 12. Commit what this command produced
 Only the files this command wrote, by path:
 ```bash
-git add j-settings.md .claude/settings.json <what step 0b wrote> <CLAUDE.md, when step 0d changed it> <sgconfig.yml and .ast-grep/, when step 7 wrote them> <each file steps 7 and 8 created or changed, package.json included>
+git add j-settings.md .claude/settings.json <what step 0b wrote> <CLAUDE.md, when step 0d or step 11 changed it> <sgconfig.yml and .ast-grep/, when step 7 wrote them> <each file steps 7 and 8 created or changed, package.json included>
 git commit -m "chore(j-setup): project settings and lint configuration"
 ```
 Other pending changes stay as they are, and the report names them.
@@ -470,7 +476,9 @@ Only what holds before any code exists:
 - git: the main branch, and the merge strategy (asked as in step 10; `direct` by default) with its
   `@dev-branch`;
 - folders: `@tasks: tasks/`;
-- methodology: `@backend-method` (asked: TDDAB by default);
+- `@set-version`: the installed version (`${CLAUDE_PLUGIN_ROOT}/support/update/version.py`).
+- methodology: `@backend-method` (asked: TDDAB by default),
+  and `@executor-model: inherit` unless the user names a model;
 - base library: asked — is there a library the new project will build on? → `@base-library`;
 - code navigation, detected as in step 9 — after `/dev:j-mcp-setup`, when the user asked for it in step 0
   (it asks the language the project will have).
@@ -481,8 +489,9 @@ included.
 
 ### 16. Write and commit
 `j-settings.md` with the sections above that have values, and the header line
-`# Base settings — j-new-project completes them`. Commit it alone:
-`git add j-settings.md .claude/settings.json <what step 0b wrote> <CLAUDE.md, when step 0d changed it> && git commit -m "chore(j-setup): base settings"`.
+`# Base settings — j-new-project completes them`. With `@set-version` written for the first time, the
+section of `CLAUDE.md` is added as step 11 says. Commit it alone:
+`git add j-settings.md .claude/settings.json <what step 0b wrote> <CLAUDE.md, when step 0d or step 16 changed it> && git commit -m "chore(j-setup): base settings"`.
 
 ### 17. Report
 The base settings, the keys left for `/dev:j-new-project`, what the user declined in step 0, and the next
@@ -522,6 +531,9 @@ Repairs, made silently:
 - Keys that no file of the set reads (`@tddab-file`, `@frontend-method`, `@chromedevtools`,
   `@mindsets-dir`, the ports, the database keys…) → listed, and removed on confirmation.
 - `@start-<component>` or `@stop-<component>` missing → from step 8.
+- `@executor-model` missing → `inherit` is written; nothing is asked.
+- `@set-version` missing → not written here: `/dev:j-update` writes it after its entries.
+  Writing it here would skip every entry the project has not run.
 - `@code-nav-local` / `@code-nav-external` / `@own-code-roots` / `@vendored-globs` missing →
   detected as in step 9.
 - Settings written as base settings (header from step 16) on a project that now has build files →

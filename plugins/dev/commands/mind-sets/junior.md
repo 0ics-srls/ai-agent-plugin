@@ -56,6 +56,7 @@ The phase is saved in `activeContext.md`:
 @feature::NN-feature-name          (a bug: @bug::NN-bug-description)
 @branch::feature/NN-feature-name   (a bug: bugfix/NN-bug-description)
 @plan::{@tasks}/NN-name/plan.md    (from PLAN on)
+@roadmap::{the roadmap's file}         (while /dev:rm-exec executes it)
 ```
 IDLE is no work in progress. A debugging session (`/dev:j-debug`) leaves its outcome:
 ```
@@ -71,7 +72,10 @@ IDLE is no work in progress. A debugging session (`/dev:j-debug`) leaves its out
 | `/dev:j-help` | Show available commands |
 | `/dev:j-continue` | Read MB, resume from saved state |
 | `/dev:j-setup` | Configure/update project settings |
+| `/dev:j-update` | The project brought to the installed version of the set (`j-update.md`) |
 | `/dev:j-ci-setup` | CI/CD for the project, when the user wants it |
+| `/dev:rm-prepare`, `/dev:rm-review` | The roadmap of a development: written with the user, reviewed before it runs (`roadmap.md`) |
+| `/dev:rm-exec` | A reviewed roadmap executed by the session as its lead, work by work (`roadmap.md`) |
 | `/dev:j-cvm-status` | The status line of Claude Code, on or off: the branch, the model, the CVM's bar |
 | `/dev:j-debug`, `/dev:j-debug-mb` | Protocol D on a problem, without a branch or a task (`debug-protocol.md`) |
 | `/dev:j-browse` | The running application in the browser, guided by the user |
@@ -83,11 +87,12 @@ IDLE is no work in progress. A debugging session (`/dev:j-debug`) leaves its out
 
 ## How the agent works
 
-- **Model**: every agent runs on the session's model. A skill names no model, and an agent
-  declares none.
+- **Model**: an agent runs on the session's model, with one exception:
+  the subagent that executes a plan for a lead runs on `@executor-model` (`roadmap.md` §3).
 - **Search and review** go through code navigation (`mind-sets/code-navigation.md`, the tools of
-  `@code-nav-local` and `@code-nav-external`), in the main conversation, never delegated. A text
-  search is the declared fallback when the navigation tool is absent or not ready.
+  `@code-nav-local` and `@code-nav-external`). A text search is the declared fallback when the
+  navigation tool is absent or not ready. A lead may give a reading to a helper (`roadmap.md` §3): the
+  decision on what it reports stays the lead's.
 - **Planned work** is a TDDAB or Step plan executed by the CVM planexecutor.
 - **Long sessions**: the documents a phase needs are re-read on entering the phase (each command says
   which), and the state lives in the Memory Bank.

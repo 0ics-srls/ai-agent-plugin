@@ -27,6 +27,12 @@ executes the plan.**
 `@branch::feature/NN-<name>`. `## Requirements` is the change, in the user's words, and the BBs it
 touches — or the finding of `/dev:bbc-audit` the user sent here.
 
+### 3b. BRAINSTORM
+**Update MB:** `@state::BRAINSTORM`.
+
+`development-workflow.md` `## BRAINSTORM — reasoning with the user`, with the list of a feature; the map's BBs are among what already exists.
+It rewrites `## Requirements` as one list, confirmed by the user.
+
 ### 4. ANALYZE
 `/dev:bbc-plan` step 6: the map's BBs the change touches and the BBs that use their contracts; their code as
 `/dev:bbc-plan` step 6 reads it.

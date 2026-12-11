@@ -7,6 +7,7 @@ description: "Roadmap — write the roadmap of a development with the user: the 
 - `j-settings.md` at the repository root (missing → run `/dev:j-setup` first).
 - `${CLAUDE_PLUGIN_ROOT}/commands/mind-sets/roadmap.md` — the format of a roadmap (§1) and who marks a work (§2).
 - `${CLAUDE_PLUGIN_ROOT}/commands/mind-sets/code-navigation.md`, followed for every lookup of step 3.
+- `${CLAUDE_PLUGIN_ROOT}/commands/mind-sets/development-workflow.md`, followed in step 2b.
 
 ## Steps
 
@@ -19,6 +20,11 @@ user, from step 2.
 The user says what the development is for and the works they see in it. Write it under
 `## Requirements` of `{@tasks}/ROADMAP.md`, as they speak. No code is read and nothing is proposed until
 the user says "done".
+
+### 2b. BRAINSTORM
+When the user says "done": `development-workflow.md` `## BRAINSTORM — reasoning with the user`, with the list of a roadmap.
+It rewrites `## Requirements` of `{@tasks}/ROADMAP.md` as one list, confirmed by the user; step 3 cuts
+the works from it.
 
 ### 3. The works
 The code the development touches is read with `code-navigation.md`, only to cut the works and to order

@@ -5,7 +5,8 @@ description: Create proof of concept for unknown/complex features (junior workfl
 ## Prerequisites
 - Read the Memory Bank (skip the subdirectories) if not already done this session.
 - `j-settings.md` at the repository root (missing → run `/dev:j-setup` first).
-- If not read this session: `${CLAUDE_PLUGIN_ROOT}/commands/mind-sets/junior.md`
+- If not read this session: `${CLAUDE_PLUGIN_ROOT}/commands/mind-sets/junior.md` and
+  `${CLAUDE_PLUGIN_ROOT}/commands/mind-sets/development-workflow.md`
 
 ## When to Use
 Use this command when:
@@ -19,15 +20,20 @@ Use this command when:
 ## Steps
 
 ### 1. Understand What's Needed
-Ask user:
+Say:
 ```
-You want to try something new. Tell me:
-- What do you want to achieve?
-- What technology/library/API is involved?
-- What's the unknown part you want to figure out?
+You want to try something new. TELL ME about it. I will listen and do nothing until you say "done".
+You can tell me:
+- What you want to achieve
+- The technology, library or API involved
+- The unknown part you want to figure out
 
-When done, say "done".
+Go!
 ```
+
+### 1b. BRAINSTORM
+When the user says "done": `development-workflow.md` `## BRAINSTORM — reasoning with the user`, with the list of a POC.
+Its list goes in the README's `## Requirements` (step 4). A POC keeps no state in the Memory Bank.
 
 ### 2. Create POC Branch and Folder
 - Check existing **folders** in `{@tasks}/` matching pattern `poc-NN-*`
@@ -54,6 +60,9 @@ and main stays clean. Lightweight: no MB state, no plan files, just the branch.
 Create `{@tasks}/poc-NN-description/README.md`:
 ```markdown
 # POC: [description]
+
+## Requirements
+(the list the user confirmed in step 1b)
 
 ## Goal
 What we want to verify/learn

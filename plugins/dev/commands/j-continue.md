@@ -18,7 +18,8 @@ Not on a `feature/*` or `bugfix/*` branch → ask with AskUserQuestion which wor
 
 ### 2. State from the Memory Bank
 From `activeContext.md`:
-- `@state` — the phase: LISTEN, ANALYZE, INVENTORY, PROPOSE, PLAN, DIAGNOSE, DEVELOP, CLOSE, DEPLOY, or
+- `@state` — the phase: LISTEN, BRAINSTORM, ANALYZE, INVENTORY, PROPOSE, PLAN, DIAGNOSE, DEVELOP, CLOSE,
+  DEPLOY, or
   IDLE — no work in progress: say so, and name `/dev:j-new-feature`, `/dev:j-bug`, `/dev:j-poc`; STOP;
 - `@feature` or `@bug` — the task, whichever exists;
 - `@branch`.
@@ -80,6 +81,9 @@ stopped is gone.
 
 **LISTEN** — show what `## Requirements` (or `## Problem`) already holds, and go on listening until the
 user says "done".
+
+**BRAINSTORM** — show what `## Requirements` holds, and go on reasoning as
+`development-workflow.md` `## BRAINSTORM — reasoning with the user` says, until it closes.
 
 **A feature in ANALYZE, INVENTORY or PROPOSE** — apply the contract of every phase up to the one
 being resumed, in order, and check the product of each one already passed: a missing section is

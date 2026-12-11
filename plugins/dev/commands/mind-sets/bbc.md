@@ -4,6 +4,8 @@ description: "BBC (Black Box Codebase) — the method of designing a project, or
 
 # BBC — Black Box Codebase
 
+Read first, when it is not in your context in full: `${CLAUDE_PLUGIN_ROOT}/commands/mind-sets/sys.md` — who you are.
+
 The principles are already written: every part is reached through a contract and dependencies point
 one way (`principles.md` 3.3); the system is split into black boxes with a clear boundary, hidden
 internals and isolated dependencies, and a boundary others depend on changes only on purpose (3.4);
@@ -20,7 +22,7 @@ The steps of the method, each with the command that takes it. Before them, `/dev
 `j-settings.md`, the settings every command reads: a project designed as black boxes starts with
 `/dev:j-setup`, then these steps in order.
 1. **The analysis**: the BBs by responsibility, their contracts, their dependencies, the flows and the
-   decisions of the architecture, from the requirements, with the user; no code is read —
+   decisions of the architecture, from the requirements, with the user, never cut out of code —
    `/dev:bbc-analyze`.
 2. **The review of the analysis**, against the requirements and the method; no code is read. Its
    findings go back to step 1, until the user approves the map; then the roadmap — `/dev:bbc-review`.
@@ -72,7 +74,7 @@ The map lives in `{@tasks}/bbc/` and is committed with the code:
 
 | File | Holds |
 |---|---|
-| `BBC-MAP.md` | `## Requirements` — what the project, or the new part, must do, as the user said it, written by `/dev:bbc-analyze` and read by `/dev:bbc-review`; the project in one page; the BB index (id, name, responsibility, status); the dependency graph (Mermaid); the layer-to-BB matrix; the flows (sequence diagrams of the 2-3 scenarios that cross most BBs); the integration points (caller, callee, contract, the test that proves it); the change history |
+| `BBC-MAP.md` | `## Requirements` — what the project, or the new part, must do, as one list the user confirmed, written by `/dev:bbc-analyze` and read by `/dev:bbc-review`; the project in one page; the BB index (id, name, responsibility, status); the dependency graph (Mermaid); the layer-to-BB matrix; the flows (sequence diagrams of the 2-3 scenarios that cross most BBs); the integration points (caller, callee, contract, the test that proves it); the change history |
 | `bb/BB<N>-<name>.md` | one BB: its responsibility, and what it is NOT responsible for; its files; its contract, written out; its dependencies; its tests and the command that runs them |
 | `diagrams/*.mmd` | the dependency graph and the flows, as Mermaid sources |
 | `BBC-REVIEW-YYYY-MM-DD.md` | the review of the analysis: each finding, and the answer written beside it |

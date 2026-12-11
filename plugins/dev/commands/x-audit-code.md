@@ -22,6 +22,7 @@ description: "Audit the code of a project against the cards of mind-sets/audit.m
   `.00-secrets/` is not opened.
 
 ## Prerequisites
+- Read first, when it is not in your context in full: `${CLAUDE_PLUGIN_ROOT}/commands/mind-sets/sys.md` — who you are.
 - Read the Memory Bank (skip the subdirectories) if not already done this session.
 - `j-settings.md` at the repository root (missing → run `/dev:j-setup` first: a project not made with the
   set is wired by it the same way).

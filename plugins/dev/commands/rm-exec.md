@@ -41,6 +41,7 @@ Where that page asks the user, the lead answers: the name from the work's title;
 its `Request:`, or from the map; the approval of the inventory and of the organization by deciding
 them against the mindsets and the code. Every answer is written in the work's `notes.md`,
 under `## Decided by the lead`, each with its reason. What the lead cannot decide is a stop (below).
+The BRAINSTORM is skipped (`development-workflow.md` `## BRAINSTORM — reasoning with the user`): the work's `Request:` is its agreed summary.
 The plan is reviewed with `/dev:j-review-plan` until it is approved, as the command's page already says.
 
 ### 4. The execution

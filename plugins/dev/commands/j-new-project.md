@@ -58,6 +58,12 @@ Ask with AskUserQuestion, and wait for every answer:
 
 Write the answers under `## Requirements`.
 
+### 1b. BRAINSTORM — what the project is, reasoned with the user
+**Update MB:** `@state::BRAINSTORM`
+
+When every answer of step 1 is in: `development-workflow.md` `## BRAINSTORM — reasoning with the user`, with the list of a project.
+It rewrites `## Requirements` as one list, confirmed by the user; step 2 starts from it.
+
 ### 2. ANALYZE — the mindsets of this project
 **Update MB:** `@state::ANALYZE`
 
@@ -257,7 +263,7 @@ Next: /dev:j-new-feature to build something, /dev:j-bug to fix something.
 ```
 
 ## Rules
-- **LISTEN → ANALYZE → INVENTORY → PROPOSE → SETTINGS → PLAN → MEMORY BANK → STOP**, in this order;
+- **LISTEN → BRAINSTORM → ANALYZE → INVENTORY → PROPOSE → SETTINGS → PLAN → MEMORY BANK → STOP**, in this order;
   an existing project: **LISTEN → SETTINGS → ANALYZE → MEMORY BANK → STOP**.
 - **The project is born in the root of the current repository.**
 - **The mindsets decide the code**: the plan is written against the files step 2 read, and names them.

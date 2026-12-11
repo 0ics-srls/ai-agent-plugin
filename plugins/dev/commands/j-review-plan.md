@@ -3,6 +3,7 @@ description: Review a plan — TDDAB or Step — against its methodology, the pr
 ---
 
 ## Prerequisites
+- Read first, when it is not in your context in full: `${CLAUDE_PLUGIN_ROOT}/commands/mind-sets/sys.md` — who you are.
 - Read the Memory Bank (skip the subdirectories) if not already done this session.
 - `j-settings.md` at the repository root (missing → run `/dev:j-setup` first).
 - `${CLAUDE_PLUGIN_ROOT}/commands/mind-sets/code-navigation.md`, followed for every lookup of step 5: print its

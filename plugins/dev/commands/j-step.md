@@ -40,7 +40,7 @@ Read `@feature`, `@branch` and `@state` in `activeContext.md`, and the first lin
   shown to the user, and committed or left on their word. Then, by the last entry of `## Steps`:
   - its block was executed (`@state::LISTEN`) → a new step: step 3;
   - it has no `Block:` yet → that step was left before its block was approved: say where it stands
-    and go on from step 4;
+    and go on from step 3b with `@state::BRAINSTORM`, from step 4 otherwise;
   - it has its `Block:` and `@state::DEVELOP` → the execution was interrupted: step 6 resumes it.
 - **Another work is in progress** — a feature, a bug, a black-box work → say which one and STOP: it
   is resumed with `/dev:j-continue` and closed with `/dev:j-close`; a step is not added to it.
@@ -81,20 +81,29 @@ Tell me the next piece — one thing I can build and you can check — or what t
   written in that entry: `ok`, or what was wrong.
 - **What was wrong is a piece like any other**: this step corrects it, and its block's tests say what
   the correct behaviour is. The executed block of the step before is not changed.
-- A piece that is not clear enough to write its tests → ask, with AskUserQuestion, what is missing.
-  No code is read and nothing is proposed until the piece is clear.
+- No code is read and nothing is proposed here: what is not clear is made clear in step 3b.
 
 Append the step's entry under `## Steps`, and what the piece says about the whole under
 `## Requirements`:
 ```markdown
 ### Step N — <title>
 - Asked: <the user's words>
+- Agreed: <what will be built, as step 3b left it>
 - Touches:
 - Inventory:
 - Organization:
 - Block:
 - Checked by the user: pending
 ```
+
+### 3b. BRAINSTORM — the piece, made sure of
+**Update MB:** `@state::BRAINSTORM`.
+
+`development-workflow.md` `## BRAINSTORM — reasoning with the user`, with the list of a step, at the size of the piece: it is the one clarification a step has.
+A piece that is clear → say in one line what you understood and what already exists, and go on without a question:
+the user approves the block in step 5. A question is asked only where something is missing, or where
+you have something to add. What was agreed goes in the step's entry, `- Agreed:`, and `## Requirements`
+is brought up to date with it.
 
 ### 4. ANALYZE, INVENTORY, PROPOSE — at the size of the piece
 **Update MB:** `@state::ANALYZE`.

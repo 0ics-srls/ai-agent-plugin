@@ -89,6 +89,9 @@ promises, and the tests that already prove each — or "none":
 ### 7. INVENTORY
 **Update MB:** `@state::INVENTORY` · **notes.md:** "Code analyzed" done.
 
+A `candidate code:` line of the BB's definition is the first place to look: the inventory decides on it —
+reuse, extend, write — and what is reused goes behind the BB's contract.
+
 ```
 INVENTORY_CONTRACT (what the phase looks for, and what it leaves):
 

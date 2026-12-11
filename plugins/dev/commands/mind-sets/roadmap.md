@@ -4,6 +4,8 @@ description: "The roadmap — the works of a development in order, in one format
 
 # Roadmap
 
+Read first, when it is not in your context in full: `${CLAUDE_PLUGIN_ROOT}/commands/mind-sets/sys.md` — who you are.
+
 A roadmap is the order of the works of a development, approved by the user before any of them starts.
 Each work is taken from its request to the merge by the command its line names; the roadmap says which
 works, in which order, and which of them are done.
@@ -35,8 +37,8 @@ Reviewed: YYYY-MM-DD
 - `- [x]` is a work done. A step is done when every work of it is.
 - `Reviewed: YYYY-MM-DD`, under the heading, is written by the review that approved the roadmap:
   `/dev:rm-review`, or `/dev:bbc-review` for a map's.
-- In `{@tasks}/ROADMAP.md` the `## Roadmap` follows `## Requirements`: what the whole development is
-  for, in the user's words.
+- In `{@tasks}/ROADMAP.md` the `## Roadmap` follows `## Requirements`:
+  what the whole development is for, as the BRAINSTORM of `/dev:rm-prepare` closed it.
 
 The commands a work may name:
 

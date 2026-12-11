@@ -14,7 +14,7 @@ the time the analysis arrives.
    what each one leaves in `notes.md`.
 
 ## Purpose
-A feature goes LISTEN → ANALYZE → INVENTORY → PROPOSE → PLAN → DEVELOP → CLOSE
+A feature goes LISTEN → BRAINSTORM → ANALYZE → INVENTORY → PROPOSE → PLAN → DEVELOP → CLOSE
 (`development-workflow.md`). This command runs the phases up to PLAN on the feature's own branch and
 task folder. **It writes no code: `/dev:j-cvm-exec-plan` executes the plan.** The task's file is
 `{@tasks}/NN-<feature>/notes.md`.
@@ -110,7 +110,13 @@ Go!
 Write what the user says under `## Requirements`, as they speak. No code is read and nothing is
 proposed.
 
-### 6. ANALYZE — when the user says "done"
+### 5b. BRAINSTORM — when the user says "done"
+**Update MB:** `@state::BRAINSTORM`
+
+`development-workflow.md` `## BRAINSTORM — reasoning with the user`, with the list of a feature. It rewrites
+`## Requirements` as one list, confirmed by the user; step 6 starts from it.
+
+### 6. ANALYZE — when the BRAINSTORM closes
 **Update MB:** `@state::ANALYZE` · **notes.md:** "Requirements gathered" done.
 
 ```
@@ -268,7 +274,7 @@ Next: /dev:j-cvm-exec-plan {@tasks}/NN-feature-name/plan.md, then /dev:j-close t
 **Start no code. The user triggers `/dev:j-cvm-exec-plan`.**
 
 ## Rules
-- **LISTEN → ANALYZE → INVENTORY → PROPOSE → PLAN → STOP**, in this order.
+- **LISTEN → BRAINSTORM → ANALYZE → INVENTORY → PROPOSE → PLAN → STOP**, in this order.
 - Do NOT read code during LISTEN; do NOT propose solutions during LISTEN.
 - **Write what the user says to `notes.md`** as they speak.
 - **Update the Memory Bank at every phase change.**

@@ -1,5 +1,5 @@
 ---
-description: "BBC — design the black boxes of a new project, or of a new part of one, from the requirements, with the user, before any code ({@tasks}/bbc/): the black boxes by responsibility, their contracts, dependencies and flows, the decisions of the architecture. No code is read. The diagram is approved before the details; then /dev:bbc-review, and back here with its findings until the user approves the map. Use when a project, or a part of it, too large for one context window is to be built as black boxes, or the user says bbc analyze, mappa BBC, black box map, scomponi in BB, progetta a black box."
+description: "BBC — design the black boxes of a new project, or of a new part of one, from the requirements, with the user, before any code ({@tasks}/bbc/): the black boxes by responsibility, their contracts, dependencies and flows, the decisions of the architecture. The map is never cut out of code. The diagram is approved before the details; then /dev:bbc-review, and back here with its findings until the user approves the map. Use when a project, or a part of it, too large for one context window is to be built as black boxes, or the user says bbc analyze, mappa BBC, black box map, scomponi in BB, progetta a black box."
 ---
 
 ## Prerequisites
@@ -7,6 +7,7 @@ description: "BBC — design the black boxes of a new project, or of a new part 
 - `j-settings.md` at the repository root (missing → run `/dev:j-setup` first).
 - If not read this session: `${CLAUDE_PLUGIN_ROOT}/commands/mind-sets/bbc.md` — the method, and the map's structure
   (§2).
+- If not read this session: `${CLAUDE_PLUGIN_ROOT}/commands/mind-sets/development-workflow.md` — the BRAINSTORM of step 1b.
 - The last `{@tasks}/bbc/BBC-REVIEW-YYYY-MM-DD.md`, when it exists: the findings it sent here are what
   this run corrects.
 
@@ -14,7 +15,7 @@ description: "BBC — design the black boxes of a new project, or of a new part 
 
 ### 1. The project
 From the Memory Bank (`productContext.md`) and the user: what the project — or the new part — must do,
-and its components. No code is read: the map is designed from the requirements (`bbc.md` §2). The
+and its components. The map is designed from the requirements (`bbc.md` §2), never cut out of code. The
 layers are not asked here: they are named with the language, which `/dev:bbc-core` asks.
 
 What the user says the project, or the new part, must do is written in `{@tasks}/bbc/BBC-MAP.md`
@@ -26,6 +27,12 @@ and its contract as it is today — and goes on the map as an external system.
 
 A map that already exists in `{@tasks}/bbc/` → read it first, and keep what is still true. With a
 review's findings, this run corrects them: each finding's answer is written beside it in the review.
+
+### 1b. BRAINSTORM
+Before the requirements are split: `development-workflow.md` `## BRAINSTORM — reasoning with the user`, with the list of a project.
+A POC or an older project, when there is one, is read for WHAT it must do — what it proved, its rules, its edge cases — never for HOW it does it:
+its classes, its modules and its signatures become neither BBs nor contracts. It rewrites
+`## Requirements` of `{@tasks}/bbc/BBC-MAP.md` as one list, confirmed by the user; step 2 splits it.
 
 ### 2. The responsibilities
 The requirements split by responsibility — five to ten sentences without an "and" — each one a BB
@@ -48,7 +55,9 @@ in `## Decisions` (`bbc.md` §2).
 For each BB, designed with the user, with AskUserQuestion, one BB at a time: its contract — the members,
 their inputs, their results, their errors — shaped by the BBs that will use it (`code-principles.md` 1.7)
 and approved; its dependencies and dependents; its files `none — to build`; its tests `none`. An external
-system has the contract the user described in step 1.
+system has the contract the user described in step 1. A part of an older project that already does a
+BB's job well is noted in that BB's definition as `candidate code: <where> — <what it does well>`;
+the contract is not bent to it.
 
 Then the layer-to-BB matrix, the 2-3 flows that cross most BBs (sequence diagrams), the integration
 points — caller, callee, the contract between them — and the **dependency graph** in the order of the
@@ -77,9 +86,8 @@ the analysis; its findings come back here, until the review has none the user wa
 
 ## Rules
 - **Responsibilities, not files**: a BB is what the system must do.
-- **No code is read**: the map comes from the requirements and the user's approvals.
-- **The requirements are in the map**, `## Requirements`, written as the user said them: the review
-  reads them there.
+- **The map is never cut out of code**: it comes from the requirements and the user's approvals.
+- **The requirements are in the map**, `## Requirements`, written as the BRAINSTORM closed them: the review reads them there.
 - **The diagram is approved before the details are written**, and **the decisions are approved before
   the details**.
 - **A BB is designed one at a time**, with the user.

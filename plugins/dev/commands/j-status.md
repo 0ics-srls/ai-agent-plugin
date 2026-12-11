@@ -48,7 +48,7 @@ OPEN WORKTREES:
 - [folder] — [branch]   (each one has its own session; this one is marked "here")
 
 STATE:
-[LISTEN/ANALYZE/INVENTORY/PROPOSE/PLAN/DIAGNOSE/DEVELOP/CLOSE/DEPLOY or IDLE]
+[LISTEN/BRAINSTORM/ANALYZE/INVENTORY/PROPOSE/PLAN/DIAGNOSE/DEVELOP/CLOSE/DEPLOY or IDLE]
 
 [With @roadmap:]
 ROADMAP: [the roadmap's file] — [works done] of [all its works], executed by /dev:rm-exec

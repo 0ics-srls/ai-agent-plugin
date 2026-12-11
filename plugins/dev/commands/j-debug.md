@@ -116,12 +116,11 @@ Rules:
 - Must explain ALL symptoms
 - No "let's try" - only "I believe X because Y"
 
-Ask user:
-```
-My hypothesis: [explanation]
-
-Does this match what you're seeing? Should I investigate further or proceed?
-```
+Say the hypothesis, the reasoning and the prediction above. Then ask, with AskUserQuestion, one
+question: "Does this match what you're seeing?"
+- **Yes** → step 8 verifies it.
+- **No, something does not fit** → what they see goes back into step 5, and the hypothesis is
+  formed again.
 
 ### 8. Protocol D - VERIFY
 

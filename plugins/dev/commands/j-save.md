@@ -11,8 +11,8 @@ description: Save and leave (junior workflow). Commits WIP, updates Memory Bank,
 
 ### 1. Update Memory Bank
 First, so that the commit carries it. Update `memory-bank/activeContext.md` with:
-- Current state (the phase: LISTEN, ANALYZE, INVENTORY, PROPOSE, PLAN, DIAGNOSE, DEVELOP, CLOSE, DEPLOY,
-  or IDLE)
+- Current state (the phase: LISTEN, BRAINSTORM, ANALYZE, INVENTORY, PROPOSE, PLAN, DIAGNOSE,
+  DEVELOP, CLOSE, DEPLOY, or IDLE)
 - What we were doing
 - What's left to do
 - Any open issues

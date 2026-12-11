@@ -93,8 +93,7 @@ Run /dev:j-setup first! It will:
 
 === IMPORTANT RULES ===
 
-- I do NOTHING until you ask me
-- Before modifying code, I ask confirmation
+- Nothing that changes your project starts without your word: a command you ran, a plan you approved
 - If you need to leave, always use /dev:j-save
 - Don't be afraid of mistakes, we can always go back
 

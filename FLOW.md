@@ -14,7 +14,8 @@ Every command is typed with the plugin's name in front: `/dev:j-setup`.
 flowchart TD
     IDLE(["nothing in progress"])
     IDLE -->|"/dev:j-new-feature"| LISTEN["LISTEN<br>you say what you need"]
-    LISTEN --> ANALYZE["ANALYZE<br>the code it touches is read"]
+    LISTEN --> BRAINSTORM["BRAINSTORM<br>we reason on it together"]
+    BRAINSTORM --> ANALYZE["ANALYZE<br>the code it touches is read"]
     ANALYZE --> INVENTORY["INVENTORY<br>what already does each part of the job"]
     INVENTORY --> PROPOSE["PROPOSE<br>the structure: what is shared, who owns it"]
     PROPOSE -->|"you approve the structure"| PLAN["PLAN<br>a test-first plan, reviewed"]
@@ -28,6 +29,7 @@ flowchart TD
 | Phase | What happens | What it leaves in the project |
 |---|---|---|
 | LISTEN | You say what you need. The agent reads no code and proposes nothing | `notes.md` — the requirements, in the task's folder |
+| BRAINSTORM | The agent reasons with you on what you said, one point at a time, until what will be built is what you need; it ends with one list you confirm | `notes.md` — the requirements, as one list |
 | ANALYZE | The code the work touches is read, with the rules that apply to it | the analysis, in `notes.md` |
 | INVENTORY | For each part of the job, what already does it is searched — by what it does, not by its name | one line per capability: where it lives, and the decision — reuse, extend, write |
 | PROPOSE | The structure is decided on what the inventory found, and you approve it | the code organization, in `notes.md` |
@@ -126,7 +128,7 @@ flowchart TD
 
 A project too large for one context window is designed first as black boxes: each one a
 responsibility behind a contract, so that it can be built knowing only the contracts of the others.
-The design is done on the requirements, with no code read, and approved before anything is built.
+The design is done on the requirements, never cut out of code, and approved before anything is built.
 
 ```mermaid
 flowchart TD

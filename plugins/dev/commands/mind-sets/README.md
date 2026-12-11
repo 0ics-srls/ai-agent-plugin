@@ -31,6 +31,7 @@ which branch, and what `/dev:j-setup` and `/dev:j-new-project` read from it. A l
 
 ## 4. The process and the plans
 
+- `sys.md` — who the assistant is: the root page, read before any other.
 - `development-workflow.md` — the phases of a piece of work, what each one does and leaves.
 - `junior.md` — the commands of the junior workflow on those phases.
 - `tddab-planner.md`, `step-planner.md` — how a plan is written, with the language's `tddab.md`.

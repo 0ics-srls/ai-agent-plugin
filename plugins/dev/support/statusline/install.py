@@ -47,6 +47,9 @@ CHAIN_FILE = Path(".claude/statusline-cvm.chain.json")  # under the project or t
 EXIT_DONE, EXIT_REFUSED, EXIT_USAGE = 0, 1, 2
 # The keys of a status line that say how Claude Code runs it: ours runs the chained one, so ours takes them.
 CARRIED = ("refreshInterval", "hideVimModeIndicator")
+# Claude Code re-runs a status line on the session's events, and they go quiet while a plan's executor works in a
+# subagent: ours re-runs on a timer too, every REFRESH_SECONDS, unless the line it chains brings its own.
+REFRESH_SECONDS = 10
 
 
 class Scope(Enum):
@@ -223,7 +226,13 @@ def turn_on(where: Target, project: Path, home: Path) -> str:
     else:
         write_chain(where.chain, chained.chain)
     carried = chained.carried if chained is not None else {}
-    wanted: dict[str, object] = {"type": "command", "command": where.command, "padding": 0, **carried}
+    wanted: dict[str, object] = {
+        "type": "command",
+        "command": where.command,
+        "padding": 0,
+        "refreshInterval": REFRESH_SECONDS,
+        **carried,
+    }
     if settings.get(KEY) != wanted:
         settings[KEY] = wanted
         write_settings(where.settings, settings)
@@ -279,6 +288,17 @@ def status(project: Path, home: Path) -> list[str]:
     return lines
 
 
+def given_the_timer(level: Level) -> str:
+    """Ours, written before it refreshed itself, gets the timer and nothing else; it is kept as it is."""
+    settings = read_settings(level.settings, level.shown)
+    status_line = settings.get(KEY)
+    if not isinstance(status_line, dict) or "refreshInterval" in status_line:
+        return f"kept — {level.shown} already has a status line"
+    status_line["refreshInterval"] = REFRESH_SECONDS
+    write_settings(level.settings, settings)
+    return f"kept — {level.shown} already has a status line; it now refreshes every {REFRESH_SECONDS} s"
+
+
 def default(project: Path, home: Path) -> str:
     """What the setup asks: on, unless somebody already decided."""
     if (project / OFF_MARK).exists():
@@ -288,7 +308,7 @@ def default(project: Path, home: Path) -> str:
         if owner is Owner.OTHER:
             return f"kept — {level.shown} has another status line; on shows ours beside it"
         if owner is Owner.OURS:
-            return f"kept — {level.shown} already has a status line"
+            return given_the_timer(level)
     return turn_on(target(default_scope(project), project, home), project, home)
 
 

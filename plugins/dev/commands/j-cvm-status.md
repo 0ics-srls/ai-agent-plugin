@@ -46,6 +46,9 @@ the user decides.
   one that prints nothing (Orca's), is slow or fails leaves ours alone.
   Ours takes its `refreshInterval` and `hideVimModeIndicator`: a line that refreshes itself on a timer
   keeps doing it.
+- Ours refreshes itself every 10 s (`refreshInterval`) when the line it chains has no timer of its own:
+  Claude Code redraws a status line on the session's events, and they go quiet while a plan's executor
+  works in a subagent. The setup gives the timer to ours written before it, and changes nothing else.
   `off` puts back the status line ours replaced, as it was, and deletes the file.
 - The line changes as soon as the settings are saved; no restart.
 - `project` writes the path of the project on this machine: the same folder opened from another

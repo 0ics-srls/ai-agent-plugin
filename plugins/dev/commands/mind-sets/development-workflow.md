@@ -50,6 +50,14 @@ it works seen from outside; its edge cases and limits; what already exists. It i
 was asked. What they did not ask and do not need now — a future case, a more general shape, an option
 "in case" — is not raised.
 
+**What each thing is for.** Of everything that will be built, ask yourself: «what is this for?» The
+answer is something that was asked: what the user asked for; an idea of yours, once the user has
+confirmed it; what a rule of the set requires — a contract the design needs is asked for, also when it
+has one implementation.
+What answers «it may be useful», «it is cleaner» or «for later» is not in the list.
+The list the user confirms is what the phases after this one work on: a plan is made for what
+was decided here, and its review checks what was decided here; neither asks the user again.
+
 **What already exists is looked up, not assumed** — in the code, with code navigation
 (`code-navigation.md`), a POC included — and said.
 

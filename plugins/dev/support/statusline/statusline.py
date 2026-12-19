@@ -4,7 +4,8 @@
 Claude Code starts this script with the session as JSON on stdin and shows the lines it prints.
 While the CVM planexecutor executes a plan of the project, the line has a bar: the completed blocks,
 the current block N/M with its id, and the phase the planexecutor's log says — for a TDDAB plan and
-for a Step plan. With no execution, or a completed one, the branch and the model alone.
+for a Step plan, in the log of cvm-server 3.0.0 and in the one after it, told apart by `.cvm/uplan.json`.
+With no execution, or a completed one, the branch and the model alone.
 With `--chain <file>`, it first runs the status line the chain file names, with the same stdin, and
 shows what that one prints within CHAIN_WAIT above its own line.
 When the project's `j-settings.md` is behind the set installed beside this script (or names no version),
@@ -56,12 +57,20 @@ class PlanType(Enum):
     STEP = "step"
 
 
+class Protocol(Enum):
+    """The log the planexecutor writes: which cvm-server executes the plan."""
+
+    V1 = "v1"  # cvm-server 3.0.0: VERIFY, RE-VERIFY, CROSS-CHECK
+    V2 = "v2"  # after 3.0.0: GREEN-GATE and VERIFY judged on JSON, MB and COMMIT silent
+
+
 class Phase(Enum):
     """Where the planexecutor is in a block; the value is the label shown in brackets."""
 
     STARTING = "starting"
     RED = "RED"
     GREEN = "GREEN"
+    GREEN_GATE = "GREEN-GATE"  # V2 only; CROSS_CHECK is V1's
     EXECUTE = "EXECUTE"
     VERIFY = "VERIFY"
     FIX = "FIX"
@@ -74,6 +83,7 @@ class Phase(Enum):
 PHASE_COLOUR = {
     Phase.RED: RED,
     Phase.GREEN: GREEN,
+    Phase.GREEN_GATE: CYAN,
     Phase.EXECUTE: GREEN,
     Phase.VERIFY: CYAN,
     Phase.FIX: YELLOW,
@@ -93,15 +103,16 @@ class Rule:
     failed: Phase = Phase.FIX  # ... and this one otherwise
 
 
-# The lines both kinds of plan log, then each kind's own. The first rule whose prefix matches wins.
-COMMON: tuple[Rule, ...] = (
+# For each log, the lines both kinds of plan write, then each kind's own. The first rule whose prefix
+# matches wins.
+COMMON_V1: tuple[Rule, ...] = (
     Rule("=== ALL ", Phase.FINAL),
     Rule("Block ", Phase.NEXT),  # "Block <id> COMPLETED (n/m)"
     Rule("Fix attempt", Phase.FIX),
 )
-RULES: dict[PlanType, tuple[Rule, ...]] = {
+RULES_V1: dict[PlanType, tuple[Rule, ...]] = {
     PlanType.TDDAB: (
-        *COMMON,
+        *COMMON_V1,
         Rule("=== Block ", Phase.RED),
         Rule("RED done", Phase.GREEN),
         Rule("GREEN done", Phase.VERIFY),
@@ -113,13 +124,38 @@ RULES: dict[PlanType, tuple[Rule, ...]] = {
         Rule("CROSS-CHECK re-verify failed", Phase.FIX),
     ),
     PlanType.STEP: (
-        *COMMON,
+        *COMMON_V1,
         Rule("=== Block ", Phase.EXECUTE),
         Rule("EXECUTE done", Phase.VERIFY),
         Rule("VERIFY result", Phase.COMMIT, passed="passed"),
         Rule("RE-VERIFY result", Phase.COMMIT, passed="passed"),
     ),
 }
+# V2 logs nothing between a failed gate and the gate asked again: FIX holds until then.
+COMMON_V2: tuple[Rule, ...] = (
+    Rule("=== ALL ", Phase.FINAL),
+    Rule("Block ", Phase.NEXT),  # "Block <id> COMPLETED (n/m)"
+    Rule("VERIFY answer not accepted", Phase.VERIFY),
+    Rule("VERIFY failed", Phase.FIX),
+    Rule("VERIFY passed", Phase.COMMIT),  # MB and COMMIT log nothing
+)
+RULES_V2: dict[PlanType, tuple[Rule, ...]] = {
+    PlanType.TDDAB: (
+        *COMMON_V2,
+        Rule("=== Block ", Phase.RED),
+        Rule("RED done", Phase.GREEN),
+        Rule("GREEN done", Phase.GREEN_GATE),
+        Rule("GREEN-GATE answer not accepted", Phase.GREEN_GATE),
+        Rule("GREEN-GATE failed", Phase.FIX),
+        Rule("GREEN-GATE passed", Phase.VERIFY),
+    ),
+    PlanType.STEP: (
+        *COMMON_V2,
+        Rule("=== Block ", Phase.EXECUTE),
+        Rule("EXECUTE done", Phase.VERIFY),
+    ),
+}
+RULES: dict[Protocol, dict[PlanType, tuple[Rule, ...]]] = {Protocol.V1: RULES_V1, Protocol.V2: RULES_V2}
 
 
 @dataclass(frozen=True)
@@ -147,6 +183,7 @@ class Plan:
 
     block_ids: tuple[str, ...]
     done_ids: frozenset[str]  # the ids of uplan-progress.json, whoever's they are
+    protocol: Protocol  # V2 when the first block of uplan.json has "successItems" (the V2 parsePlan's)
 
 
 # ------------------------------------------------------------------ the readers
@@ -216,11 +253,13 @@ def read_plan(cvm: Path) -> Plan:
     plan = _load(cvm / "uplan.json")
     blocks = plan.get("blocks") if isinstance(plan, dict) else None
     done = _load(cvm / "uplan-progress.json")
+    first = blocks[0] if isinstance(blocks, list) and blocks else None
     return Plan(
         block_ids=tuple(
             _text(block.get("id")) for block in blocks if isinstance(block, dict)
         ) if isinstance(blocks, list) else (),
         done_ids=frozenset(_text(done_id) for done_id in done) if isinstance(done, list) else frozenset(),
+        protocol=Protocol.V2 if isinstance(first, dict) and "successItems" in first else Protocol.V1,
     )
 
 
@@ -267,10 +306,10 @@ def write_chain(path: Path, chain: Chain) -> None:
 # ------------------------------------------------------------------ the line
 
 
-def phase_of(log: tuple[str, ...], plan_type: PlanType) -> Phase:
-    """The last line of the log that a rule knows decides."""
+def phase_of(log: tuple[str, ...], plan_type: PlanType, protocol: Protocol) -> Phase:
+    """The last line of the log that a rule of that log knows decides."""
     for line in reversed(log):
-        for rule in RULES[plan_type]:
+        for rule in RULES[protocol][plan_type]:
             if line.startswith(rule.prefix):
                 if not rule.passed:
                     return rule.phase
@@ -297,7 +336,7 @@ def cvm_part(execution: Execution, plan: Plan) -> str:
         return f"{DIM}cvm: {execution.state}{RESET}"
     current, total = execution.progress
     block_id = plan.block_ids[current - 1] if 0 < current <= len(plan.block_ids) else "?"
-    phase = phase_of(execution.log, execution.plan_type)
+    phase = phase_of(execution.log, execution.plan_type, plan.protocol)
     error = execution.error
     if len(error) > ERROR_WIDTH:
         error = error[:ERROR_WIDTH] + "…"

@@ -139,6 +139,10 @@ valid → "CVM parsePlan: valid". The parser refuses a line it cannot read with 
 The parser rewrites `.cvm/uplan.json`. While an execution of the plan is in progress
 (`mcp__cvm__list_executions`), it is not run, and the report says so: the execution keeps the plan it
 loaded, and a new file beneath it no longer matches what it executes.
+Valid, and `.cvm/uplan-progress.json` is there: it is the list of the block ids the planexecutor
+completed, and it skips a block whose id is there. When an id of the list is not one of the
+`blockIds` of `parsePlan`'s answer, the list is not this plan's: delete it, and the report says so in
+one line. A list whose ids are all this plan's is kept.
 
 ### 7. Report
 ```

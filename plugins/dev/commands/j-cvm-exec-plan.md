@@ -20,12 +20,13 @@ and drives it: it takes a task, does it, reports the outcome.
   ask with AskUserQuestion and wait.
 - **The plan file is not read as a whole here, and no plan file is searched for.** Each task points at
   the part of the plan its phase needs; reading the whole plan beside it invites working ahead of it.
-- `mcp__cvm__parsePlan` with `filePath`, the path. Invalid → show the errors and STOP.
+- `mcp__cvm__parsePlan` with `filePath`, the path. Invalid → show the errors and STOP. Valid → its
+  answer lists `blockIds`, the ids of the plan's blocks.
 - **Then the progress that is there, before the planexecutor starts.** `.cvm/uplan-progress.json` is
   the list of the block ids the planexecutor completed, and it skips a block whose id is there,
   silently: that is how an interrupted plan resumes, and why the list of one plan must not be there
   when another one starts — every plan numbers its blocks from `01`. Whose list it is, is read from
-  the ids: the plan's own are the block ids of `.cvm/uplan.json`, which `parsePlan` has just written.
+  the ids: the plan's own are the `blockIds` of `parsePlan`'s answer.
   - no `.cvm/uplan-progress.json` → the plan starts;
   - every id of the list is a block id of this plan → the list is this plan's and is kept: the plan
     resumes after its last completed block;
